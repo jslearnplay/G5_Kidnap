@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kidnap! Detective Notebook</title>
+<style>
+  :root {
+    --paper: #f7f4ee;
+    --surface: #ffffff;
+    --navy: #1f2f46;
+    --navy-deep: #152132;
+    --slate: #475569;
+    --ice: #6ca6c9;
+    --ice-soft: #e6f2f9;
+    --amber: #e6a825;
+    --amber-soft: #fdf3d7;
+    --crimson: #c2413b;
+    --crimson-soft: #fde8e7;
+    --teal: #1d6f7a;
+    --teal-soft: #e2f3f5;
+    --pine: #1e6b45;
+    --pine-soft: #e3f5ec;
+    --ink: #1b2432;
+    --border: #223047;
+    --radius: 16px;
+    --shadow: 0 6px 20px rgba(27,36,50,0.08);
+    --shadow-hard: 3px 3px 0 #1f2f46;
+    --font: 'Inter', 'Trebuchet MS', 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--paper);
+    background-image: radial-gradient(rgba(31,47,70,0.07) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Sticky Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--navy);
+    color: #fff;
+    border-bottom: 3px solid var(--navy-deep);
+    padding: 10px 14px;
+    box-shadow: 0 4px 12px rgba(21,33,50,0.22);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    background: var(--amber);
+    color: var(--navy-deep);
+    border-radius: 10px;
+    padding: 4px 11px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand-sub { font-size: 0.78rem; opacity: 0.85; font-weight: 600; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .ctrl-btn {
+    font-family: var(--font);
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 2px solid rgba(255,255,255,0.25);
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ctrl-btn:hover { transform: translateY(-1px); }
+  .ctrl-btn.zh-on { background: var(--pine-soft); color: var(--pine); border-color: #86efac; }
+  .ctrl-btn.zh-off { background: #e2e8f0; color: #1e293b; border-color: #cbd5e1; }
+  .ctrl-btn.stop-btn { background: var(--crimson-soft); color: var(--crimson); border-color: #fca5a5; }
+
+  .speed-wrap { display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 700; }
+  .speed-pills {
+    display: inline-flex;
+    background: rgba(255,255,255,0.14);
+    border-radius: 999px;
+    padding: 2px;
+  }
+  .speed-pill {
+    font-family: var(--font);
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+  .speed-pill.active { background: var(--amber); color: var(--navy-deep); }
+
+  .progress-wrap { display: flex; align-items: center; gap: 7px; font-size: 0.76rem; font-weight: 700; }
+  .progress-track {
+    width: 78px; height: 9px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill { height: 100%; width: 0%; background: #34d399; transition: width 0.35s ease; }
+  .reset-mini {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.45);
+    color: #fff;
+    font-size: 0.72rem;
+    border-radius: 6px;
+    padding: 2px 8px;
+    cursor: pointer;
+    font-family: var(--font);
+  }
+  .reset-mini:hover { background: rgba(255,255,255,0.15); }
+
+  /* Container & Nav */
+  .container { max-width: 1180px; margin: 0 auto; padding: 18px 14px 48px; }
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .nav-tab {
+    font-family: var(--font);
+    font-size: 0.92rem;
+    font-weight: 800;
+    padding: 10px 17px;
+    border-radius: 14px;
+    border: 2px solid #cbd5e1;
+    background: var(--surface);
+    color: var(--navy);
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.15s;
+  }
+  .nav-tab:hover { border-color: var(--navy); transform: translateY(-1px); }
+  .nav-tab.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  .tab-panel { display: none; animation: fadeUp 0.22s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 2px solid #e2e8f0;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .section-title {
+    margin: 0 0 12px;
+    font-size: 1.25rem;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: 0.87rem;
+    padding: 8px 15px;
+    border-radius: 11px;
+    border: 2px solid var(--navy);
+    background: var(--surface);
+    color: var(--navy);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 2px 2px 0 var(--navy);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-amber { background: var(--amber); color: var(--navy-deep); border-color: var(--navy-deep); }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-pine { background: var(--pine); color: #fff; border-color: var(--pine); }
+  .btn-crimson { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+  .btn-sm { padding: 5px 10px; font-size: 0.79rem; border-radius: 9px; box-shadow: 1.5px 1.5px 0 var(--navy); }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #152132 0%, #264663 60%, #1d6f7a 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 12px 28px rgba(21,33,50,0.22);
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--crimson);
+    color: #fff;
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: 2rem; line-height: 1.15; }
+  .hero p { margin: 0 0 12px; font-size: 0.94rem; opacity: 0.94; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .pill-light {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  .hero-art {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2.5px solid rgba(255,255,255,0.35);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+  }
+  .hero-art svg { display: block; width: 100%; height: auto; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .stat-tile {
+    background: var(--surface);
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-num { font-size: 1.45rem; font-weight: 800; color: var(--navy); }
+  .stat-lbl { font-size: 0.78rem; color: var(--slate); font-weight: 700; }
+
+  /* Characters */
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .char-card {
+    background: #fcfbf8;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .char-head { display: flex; align-items: center; gap: 12px; }
+  .char-av {
+    width: 68px; height: 68px; flex-shrink: 0;
+    border-radius: 14px;
+    border: 2px solid var(--navy);
+    overflow: hidden;
+  }
+  .char-av svg { display: block; width: 100%; height: 100%; }
+  .char-role { font-size: 0.79rem; font-weight: 800; color: var(--crimson); }
+  .zh-box {
+    font-size: 0.85rem;
+    color: #334155;
+    background: #f1f5f9;
+    border-left: 3px solid var(--ice);
+    padding: 5px 9px;
+    border-radius: 0 8px 8px 0;
+  }
+  .secret-box {
+    display: none;
+    background: var(--crimson-soft);
+    border: 1.5px dashed var(--crimson);
+    color: #7f1d1d;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+  }
+  .secret-box.open { display: block; }
+
+  /* Story Reader */
+  .ch-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .ch-pill {
+    font-family: var(--font);
+    font-size: 0.84rem;
+    font-weight: 800;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 2px solid #cbd5e1;
+    background: var(--surface);
+    color: var(--navy);
+    cursor: pointer;
+  }
+  .ch-pill.active { background: var(--amber); border-color: var(--navy-deep); color: var(--navy-deep); }
+  .ch-pill.done { background: var(--pine-soft); border-color: var(--pine); color: var(--pine); }
+  .ch-pill.active.done { background: var(--amber); border-color: var(--navy-deep); color: var(--navy-deep); }
+
+  .story-art-frame {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 3px solid var(--navy);
+    box-shadow: 0 10px 24px rgba(21,33,50,0.16);
+    margin-bottom: 16px;
+    background: #152132;
+  }
+  .story-art-frame svg { display: block; width: 100%; height: auto; }
+
+  .story-para {
+    border: 2px solid #e2e8f0;
+    border-radius: 13px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+    background: #fffefa;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .story-para.speaking { background: var(--amber-soft); border-color: var(--amber); }
+  .para-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .para-en { margin: 0; font-size: 1.03rem; line-height: 1.75; }
+  .vocab-hl {
+    background: #fef08a;
+    border-bottom: 2px dashed var(--crimson);
+    padding: 0 3px;
+    border-radius: 4px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--navy-deep);
+  }
+  .vocab-hl:hover { background: #fde047; }
+  .check-box {
+    background: var(--ice-soft);
+    border: 2px solid var(--ice);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 16px;
+  }
+
+  /* Word Bank */
+  .wb-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-family: var(--font);
+    font-size: 0.79rem;
+    font-weight: 800;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 2px solid #cbd5e1;
+    background: var(--surface);
+    color: var(--navy);
+    cursor: pointer;
+  }
+  .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .chip.star-chip.active { background: var(--amber); color: var(--navy-deep); border-color: var(--navy-deep); }
+  .search-input {
+    font-family: var(--font);
+    font-size: 0.88rem;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 2px solid #cbd5e1;
+    width: 220px;
+    max-width: 100%;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--navy); }
+  .star-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--amber-soft);
+    color: #92400e;
+    border: 1.5px solid var(--amber);
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+  .ch-tag {
+    display: inline-block;
+    background: var(--ice-soft);
+    color: var(--navy);
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(242px, 1fr));
+    gap: 14px;
+  }
+  .flip-card { perspective: 1000px; height: 245px; cursor: pointer; }
+  .flip-inner {
+    position: relative; width: 100%; height: 100%;
+    transition: transform 0.45s;
+    transform-style: preserve-3d;
+  }
+  .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    background: var(--surface);
+    border: 2px solid #cbd5e1;
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .flip-card.is-quiz .flip-face { border-color: var(--amber); }
+  .flip-back { transform: rotateY(180deg); background: #fffdf5; }
+  .v-word { font-size: 1.24rem; font-weight: 800; color: var(--navy); text-align: center; margin: 4px 0 0; }
+  .v-pos { font-size: 0.78rem; color: var(--crimson); font-weight: 800; text-align: center; }
+
+  .table-wrap { overflow-x: auto; }
+  .wb-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .wb-table th, .wb-table td { border: 1.5px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
+  .wb-table th { background: var(--navy); color: #fff; font-weight: 800; }
+  .wb-table tr:nth-child(even) { background: #f8fafc; }
+  .wb-table tr.quiz-row { background: #fffbeb; }
+
+  /* Games */
+  .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .match-card {
+    font-family: var(--font);
+    padding: 10px 13px;
+    border: 2px solid #cbd5e1;
+    border-radius: 11px;
+    background: var(--surface);
+    font-weight: 700;
+    font-size: 0.89rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .match-card.selected { background: var(--amber-soft); border-color: var(--amber); }
+  .match-card.matched { background: var(--pine-soft); color: var(--pine); border-color: var(--pine); opacity: 0.82; cursor: default; }
+
+  .clue-detail {
+    background: var(--amber-soft);
+    border: 2px solid var(--amber);
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+  .map-wrap {
+    border: 2.5px solid var(--navy);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #edf5ef;
+  }
+  .map-wrap svg { display: block; width: 100%; height: auto; }
+  .bldg-target { cursor: pointer; }
+  .bldg-target:hover { opacity: 0.85; }
+
+  .tl-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 13px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    background: var(--surface);
+    margin-bottom: 8px;
+  }
+  .tl-item.ok { background: var(--pine-soft); border-color: var(--pine); }
+  .tl-item.bad { background: var(--crimson-soft); border-color: var(--crimson); }
+  .tl-num {
+    width: 30px; height: 30px; flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--navy); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.88rem;
+  }
+
+  /* Quiz */
+  .q-dots { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+  .q-dot {
+    width: 27px; height: 27px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    background: var(--surface);
+    font-weight: 800; font-size: 0.76rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .q-dot.current { background: var(--amber); border-color: var(--navy-deep); }
+  .q-dot.right { background: var(--pine); color: #fff; border-color: var(--pine); }
+  .q-dot.wrong { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+  .quiz-opt {
+    width: 100%;
+    text-align: left;
+    font-family: var(--font);
+    font-size: 0.94rem;
+    font-weight: 700;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--navy); background: #f8fafc; }
+  .quiz-opt.correct { background: var(--pine-soft); border-color: var(--pine); color: var(--pine); }
+  .quiz-opt.incorrect { background: var(--crimson-soft); border-color: var(--crimson); color: var(--crimson); }
+
+  .cert-box { text-align: center; background: linear-gradient(180deg, #fffdf4 0%, #ffffff 100%); }
+  .cert-svg-wrap { max-width: 600px; margin: 12px auto; }
+  .cert-svg-wrap svg { width: 100%; height: auto; display: block; border-radius: 14px; box-shadow: var(--shadow); }
+  .cert-input {
+    font-family: var(--font);
+    font-size: 1rem; font-weight: 700;
+    padding: 8px 14px;
+    border: 2px solid var(--navy);
+    border-radius: 10px;
+    text-align: center;
+    width: 240px; max-width: 100%;
+  }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(21,33,50,0.55);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 200;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--surface);
+    border: 2.5px solid var(--navy);
+    border-radius: 18px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+    max-width: 400px; width: 100%;
+    padding: 20px; text-align: center;
+  }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--navy-deep); color: #fff;
+    padding: 9px 18px; border-radius: 999px;
+    font-size: 0.85rem; font-weight: 700;
+    z-index: 300; opacity: 0;
+    transition: transform 0.25s, opacity 0.25s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .footer { text-align: center; font-size: 0.8rem; color: var(--slate); padding: 12px 10px 30px; }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .match-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 1.55rem; }
+  }
+  @media print {
+    .topbar, .nav-tabs, .no-print, .footer { display: none !important; }
+    body { background: #fff; }
+    .card { border: none; box-shadow: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+        </svg>
+        <span id="uiBrandTitle"></span>
+      </span>
+      <span class="brand-sub" id="uiBrandSub"></span>
+    </div>
+    <div class="controls">
+      <button id="zhToggleBtn" class="ctrl-btn zh-on" type="button"></button>
+      <div class="speed-wrap">
+        <span id="uiSpeedLabel"></span>
+        <div class="speed-pills" id="speedGroup">
+          <button class="speed-pill" data-rate="0.75" type="button">0.75x</button>
+          <button class="speed-pill active" data-rate="1.0" type="button">1.0x</button>
+          <button class="speed-pill" data-rate="1.2" type="button">1.2x</button>
+        </div>
+      </div>
+      <button id="stopSpeechBtn" class="ctrl-btn stop-btn" type="button"></button>
+      <div class="progress-wrap">
+        <span id="progressLabel"></span>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <button id="resetBtn" class="reset-mini" type="button"></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs" id="mainNav"></nav>
+  <section id="tab-overview" class="tab-panel active"></section>
+  <section id="tab-reader" class="tab-panel"></section>
+  <section id="tab-vocab" class="tab-panel"></section>
+  <section id="tab-games" class="tab-panel"></section>
+  <section id="tab-quiz" class="tab-panel"></section>
+</main>
+
+<footer class="footer" id="uiFooter"></footer>
+
+<div class="modal-backdrop" id="vocabModal">
+  <div class="modal-card">
+    <div id="modalBody"></div>
+    <div style="margin-top:14px;"><button class="btn btn-navy btn-sm" id="closeModalBtn" type="button"></button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ===================== I18N DICTIONARY (100% BILINGUAL / PURE ENGLISH) =====================
+  const I18N = {
+    en: {
+      htmlLang: "en",
+      pageTitle: "Kidnap! Detective Notebook",
+      brandTitle: "Kidnap! Detective Notebook",
+      brandSub: "G5 Interactive Reader",
+      zhBtn: "Chinese Help: OFF",
+      speedLabel: "Speed:",
+      stopBtn: "Stop",
+      progressLabel: (p) => `Progress ${p}%`,
+      resetBtn: "Reset",
+      resetToast: "Progress has been reset.",
+      stopToast: "Speech stopped.",
+      noTts: "Read-aloud is not supported in this browser.",
+      closeBtn: "Close",
+      footer: "Kidnap! by John Escott (Oxford Dominoes Starter, CEFR A1) • Interactive Detective Notebook",
+      tabs: { overview: "Case Overview", reader: "Story Reader", vocab: "Word Bank (65)", games: "Detective Games", quiz: "Final Quiz" },
+      heroBadge: "CASE FILE #001 • WINTER MYSTERY",
+      heroTitle: "Kidnap!<br>Winter Detective Adventure",
+      heroMeta: "By John Escott • Oxford Dominoes Starter (CEFR A1)",
+      heroIntro: "On a snowy morning in Harper, comic-strip artist Tom spots a dropped map in a warm bookstore and suddenly steps into a real-life kidnapping! Master all 65 words, decode the clues, and crack the case.",
+      heroPills: ["6 Chapters", "65 Words", "20 ★ Quiz Words", "3 Games", "Dual Quiz"],
+      ctaRead: "Start Chapter 1",
+      ctaVocab: "Explore Word Bank",
+      statChapters: "Chapters Read",
+      statWords: "Words Mastered",
+      statQuizWords: "★ Quiz Words",
+      statBest: "Best Quiz",
+      charsTitle: "Character Case Files",
+      listenBtn: "Listen",
+      secretBtn: "Secret File",
+      chPrefix: "Ch.",
+      readChapter: "Read Chapter",
+      markRead: "Mark as Read",
+      markedRead: "Read ✓",
+      markedToast: (n) => `Chapter ${n} marked as read!`,
+      checkLabel: "Detective Check:",
+      prevBtn: "← Previous",
+      nextBtn: "Next →",
+      wbTitle: "Complete Word Bank (65 Words • 20 ★ Quiz Words)",
+      wbFilters: { all: "All (65)", quiz: "★ Quiz Words (20)" },
+      wbStatus: { all: "All Status", learning: "Learning", mastered: "Mastered ✓" },
+      searchPh: "Search word or meaning...",
+      viewCards: "Flashcards",
+      viewTable: "Study Table",
+      quizBadge: "★ Quiz Word",
+      tapFlip: "Tap to flip",
+      masterBtn: "Mastered?",
+      masteredBtn: "Mastered ✓",
+      wordAudio: "Word",
+      exAudio: "Example",
+      defAudio: "Meaning",
+      thNum: "#",
+      thWord: "Word",
+      thPos: "POS",
+      thDef: "English Meaning",
+      thEx: "Example Sentence",
+      thAct: "Audio / Status",
+      emptyWb: "No words match your current filters.",
+      gameTabs: { match: "1. Word Detective Match", map: "2. Clue Map Decoder", timeline: "3. Timeline Order" },
+      matchDeckQuiz: "★ Quiz Words (20)",
+      matchDeckAll: "Ch. Filter",
+      matchModes: { def: "Word ↔ English Meaning", clue: "Word ↔ Example Clue" },
+      matchStat: (d, t, s) => `Matched: ${d}/6 • Tries: ${t} • Streak: ${s}`,
+      newRound: "New Round",
+      matchWin: "Case Solved! All 6 words matched!",
+      matchMiss: "Not a match — listen and try again!",
+      mapPartA: "Part A: Click the 5 clue pins on Tom's folded map",
+      mapPrompt: "Click any pin above to decode the clue!",
+      mapPartB: "Part B: Follow the driver-perspective route to find Hillside School",
+      mapReadBtn: "Read Directions",
+      mapShowRoute: "Animate Route",
+      mapReset: "Reset Map",
+      mapRight: "You found it! School C is Hillside School in Bridgewater!",
+      mapWrong: "Not quite! Follow every left and right turn from the driver's view.",
+      tlHint: "Use ↑ / ↓ to put the 6 story events in the right order!",
+      tlShuffle: "Shuffle",
+      tlCheck: "Check Order",
+      tlWin: "Perfect! All 6 events are in order!",
+      tlPart: (n) => `${n}/6 in the right spot. Adjust the red cards and try again!`,
+      quizModes: { sprint: "★ Quiz Words Sprint (20Q)", full: "Full Story & Vocab Quiz (15Q)" },
+      quizTitle: (m, i, t) => `${m} — Question ${i} / ${t}`,
+      hintBtn: "Show Hint",
+      readQBtn: "Read Question",
+      nextQ: "Next →",
+      finishQ: "See Certificate 🏆",
+      correct: "Correct!",
+      wrong: "Not quite!",
+      certTitle: "Detective Certificate Earned!",
+      certScore: (s, t) => `Score: ${s} / ${t}`,
+      certBest: (b, t) => `Best Score: ${b} / ${t}`,
+      certPh: "Enter your name",
+      printBtn: "Print Certificate",
+      retakeBtn: "Retake Quiz",
+      ranks: { gold: "Chief Detective", silver: "Ace Partner", bronze: "Junior Detective" },
+      certSvg: {
+        title: "DETECTIVE CERTIFICATE",
+        sub: "AWARDED TO",
+        defName: "Young Detective",
+        body: "For solving the Kidnap! Winter Mystery",
+        score: (s, t) => `SCORE: ${s} / ${t}`,
+        foot: "Harper Police Dept. • Oxford Dominoes Starter"
+      }
+    },
+    zh: {
+      htmlLang: "zh-Hant",
+      pageTitle: "Kidnap! 偵探英語手札",
+      brandTitle: "Kidnap! 偵探英語手札",
+      brandSub: "G5 互動閱讀",
+      zhBtn: "中文輔助：開",
+      speedLabel: "語速：",
+      stopBtn: "停止",
+      progressLabel: (p) => `進度 ${p}%`,
+      resetBtn: "重置",
+      resetToast: "學習進度已重置！",
+      stopToast: "已停止朗讀。",
+      noTts: "此瀏覽器暫不支援英語朗讀。",
+      closeBtn: "關閉",
+      footer: "Kidnap! by John Escott (Oxford Dominoes Starter, CEFR A1) • 互動偵探閱讀手札",
+      tabs: { overview: "案件總覽", reader: "漫畫精讀", vocab: "單字圖鑑 (65)", games: "偵探遊戲", quiz: "學習測驗" },
+      heroBadge: "案件檔案 #001 • 雪夜綁架謎團",
+      heroTitle: "Kidnap!<br>雪夜綁架案大冒險",
+      heroMeta: "作者：John Escott • Oxford Dominoes Starter (CEFR A1)",
+      heroIntro: "下著大雪的早晨，漫畫家 Tom 在溫暖的書店撿到一張掉落的地圖，意外捲入真實綁架案！完整收錄學校講義 65 個單字（含 20 個 ★ 必考字），搭配繪本風插畫與遊戲闖關。",
+      heroPills: ["6 章繪本插畫", "65 完整單字", "20 ★ 必考字", "3 款偵探遊戲", "雙模式測驗"],
+      ctaRead: "開始讀第 1 章",
+      ctaVocab: "打開 65 單字圖鑑",
+      statChapters: "已讀章節",
+      statWords: "已熟練單字",
+      statQuizWords: "★ 必考字進度",
+      statBest: "測驗最高分",
+      charsTitle: "登場人物檔案（點擊「秘密檔案」揭曉真相）",
+      listenBtn: "朗讀",
+      secretBtn: "秘密檔案",
+      chPrefix: "Ch.",
+      readChapter: "朗讀本章",
+      markRead: "標記已讀",
+      markedRead: "已讀完 ✓",
+      markedToast: (n) => `太棒了！第 ${n} 章已標記為已讀。`,
+      checkLabel: "偵探小檢查：",
+      prevBtn: "← 上一章",
+      nextBtn: "下一章 →",
+      wbTitle: "完整單字圖鑑（講義 65 字 • 含 20 個 ★ 必考單字）",
+      wbFilters: { all: "全部 (65)", quiz: "★ 必考單字 (20)" },
+      wbStatus: { all: "全部狀態", learning: "學習中", mastered: "已熟練 ✓" },
+      searchPh: "搜尋英文、中文或釋義...",
+      viewCards: "翻翻閃卡",
+      viewTable: "表格列表",
+      quizBadge: "★ 必考",
+      tapFlip: "點擊翻面看詳解",
+      masterBtn: "標記熟練",
+      masteredBtn: "已熟練 ✓",
+      wordAudio: "單字",
+      exAudio: "例句",
+      defAudio: "釋義",
+      thNum: "#",
+      thWord: "單字",
+      thPos: "詞性",
+      thDef: "釋義 / 中文",
+      thEx: "例句",
+      thAct: "發音 / 狀態",
+      emptyWb: "目前篩選條件下沒有符合的單字喔。",
+      gameTabs: { match: "1. 單字偵探配對", map: "2. 線索地圖解碼", timeline: "3. 劇情時間軸排序" },
+      matchDeckQuiz: "★ 必考單字 (20)",
+      matchDeckAll: "依章節挑戰",
+      matchModes: { zh: "英文 ↔ 中文", def: "英文 ↔ 英文釋義" },
+      matchStat: (d, t, s) => `配對：${d}/6 • 嘗試：${t} • 連對：${s}`,
+      newRound: "新一回合",
+      matchWin: "破案成功！6 組單字全部配對完成！",
+      matchMiss: "不太一樣喔，聽聽發音再試一次！",
+      mapPartA: "Part A：點擊摺疊地圖上的 5 個大頭針解碼線索",
+      mapPrompt: "點擊上方任一線索大頭針，看看 Tom 發現了什麼！",
+      mapPartB: "Part B：依照書中駕駛視角指引，找出真正的 Hillside School",
+      mapReadBtn: "朗讀路線",
+      mapShowRoute: "動畫路線",
+      mapReset: "重設地圖",
+      mapRight: "答對了！School C 就是位於 Bridgewater 的 Hillside School！",
+      mapWrong: "還沒找到喔！請從駕駛視角仔細確認每次左轉與右轉。",
+      tlHint: "使用 ↑ / ↓ 按鈕，將 6 個故事事件排成正確順序！",
+      tlShuffle: "重新洗牌",
+      tlCheck: "檢查順序",
+      tlWin: "完美！6 個事件順序完全正確！",
+      tlPart: (n) => `目前對了 ${n}/6 個，請再調整紅色卡片的位置！`,
+      quizModes: { sprint: "★ 必考單字快閃測驗 (20題)", full: "全書綜合測驗 (15題)" },
+      quizTitle: (m, i, t) => `${m} — 第 ${i} / ${t} 題`,
+      hintBtn: "顯示提示",
+      readQBtn: "朗讀題目",
+      nextQ: "下一題 →",
+      finishQ: "領取證書 🏆",
+      correct: "答對了！",
+      wrong: "再加油！",
+      certTitle: "恭喜獲得偵探結業證書！",
+      certScore: (s, t) => `本次得分：${s} / ${t}`,
+      certBest: (b, t) => `最高分紀錄：${b} / ${t}`,
+      certPh: "輸入你的姓名",
+      printBtn: "列印證書",
+      retakeBtn: "重新挑戰",
+      ranks: { gold: "首席神探", silver: "王牌搭檔", bronze: "見習小偵探" },
+      certSvg: {
+        title: "偵探結業證書",
+        sub: "特頒發給",
+        defName: "小小偵探",
+        body: "成功破解《Kidnap!》雪夜綁架案謎團",
+        score: (s, t) => `測驗得分：${s} / ${t}`,
+        foot: "Harper 警局榮譽認證 • Oxford Dominoes Starter"
+      }
+    }
+  };
+  function T() { return state.zhMode ? I18N.zh : I18N.en; }
+
+  // ===================== EXACT 65-WORD BANK (20 ★ QUIZ WORDS) =====================
+  const WORDS = [
+    // Chapter 1 (1-19)
+    { id: 1, ch: 1, word: "artist", pos: "n.", enDef: "a person who makes pictures", zh: "藝術家", example: "The artist draws beautiful pictures.", quiz: true },
+    { id: 2, ch: 1, word: "comic strip", pos: "n.", enDef: "a story with pictures", zh: "連環漫畫", example: "I read a comic strip after school.", quiz: true },
+    { id: 3, ch: 1, word: "escape", pos: "v.", enDef: "to get away from something bad", zh: "逃離；逃脫", example: "The cat escaped from the box.", quiz: true },
+    { id: 4, ch: 1, word: "gun", pos: "n.", enDef: "a person can fight with this", zh: "槍", example: "The police officer carried a gun.", quiz: false },
+    { id: 5, ch: 1, word: "idea", pos: "n.", enDef: "something that you think", zh: "想法；主意", example: "I have a good idea.", quiz: true },
+    { id: 6, ch: 1, word: "maybe", pos: "adv.", enDef: "perhaps", zh: "也許", example: "Maybe it will rain today.", quiz: false },
+    { id: 7, ch: 1, word: "winter", pos: "n.", enDef: "the time of year when it is very cold", zh: "冬天", example: "It is cold in winter.", quiz: false },
+    { id: 8, ch: 1, word: "snow", pos: "n.", enDef: "something soft, cold and white", zh: "雪", example: "The children play in the snow.", quiz: false },
+    { id: 9, ch: 1, word: "bookstore", pos: "n.", enDef: "a shop for books", zh: "書店", example: "I bought a book at the bookstore.", quiz: false },
+    { id: 10, ch: 1, word: "coffee", pos: "n.", enDef: "people often drink this in the morning", zh: "咖啡", example: "My dad drinks coffee every morning.", quiz: false },
+    { id: 11, ch: 1, word: "park", pos: "v.", enDef: "to stop driving and leave your car", zh: "停車", example: "Please park your car here.", quiz: false },
+    { id: 12, ch: 1, word: "paper", pos: "n.", enDef: "you write on this", zh: "紙", example: "Write your name on the paper.", quiz: false },
+    { id: 13, ch: 1, word: "fall", pos: "v.", enDef: "to go down suddenly", zh: "落下；跌倒", example: "Be careful, or you may fall.", quiz: false },
+    { id: 14, ch: 1, word: "map", pos: "n.", enDef: "a picture that shows where things are", zh: "地圖", example: "This map shows the way to the park.", quiz: false },
+    { id: 15, ch: 1, word: "draw", pos: "v.", enDef: "to make a picture with a pen or pencil", zh: "畫圖", example: "I like to draw animals.", quiz: false },
+    { id: 16, ch: 1, word: "tow truck", pos: "n.", enDef: "a big car that can pull your car when it isn't working", zh: "拖吊車", example: "A tow truck took our car away.", quiz: true },
+    { id: 17, ch: 1, word: "cell phone", pos: "n.", enDef: "a phone that you carry with you", zh: "手機", example: "She called her mom on her cell phone.", quiz: false },
+    { id: 18, ch: 1, word: "bodyguard", pos: "n.", enDef: "a strong person who protects famous people", zh: "保鑣", example: "The bodyguard protects the movie star.", quiz: true },
+    { id: 19, ch: 1, word: "van", pos: "n.", enDef: "a big car, with no side windows at the back", zh: "廂型車", example: "We put the boxes in the van.", quiz: false },
+    // Chapter 2 (20-30)
+    { id: 20, ch: 2, word: "famous", pos: "adj.", enDef: "when many people know a person", zh: "有名的", example: "She is a famous singer.", quiz: true },
+    { id: 21, ch: 2, word: "plan", pos: "v.", enDef: "when you get something ready to do later", zh: "計畫", example: "We plan to visit the zoo tomorrow.", quiz: false },
+    { id: 22, ch: 2, word: "kidnap", pos: "v.", enDef: "to take someone away when they don't want to go", zh: "綁架", example: "The bad man tried to kidnap the movie star.", quiz: true },
+    { id: 23, ch: 2, word: "real life", pos: "n.", enDef: "things that happen every day", zh: "現實生活", example: "This story happened in real life.", quiz: false },
+    { id: 24, ch: 2, word: "police", pos: "n.", enDef: "men and women who stop people doing bad things", zh: "警察（複數）", example: "The police are looking for the lost child.", quiz: false },
+    { id: 25, ch: 2, word: "movie star", pos: "n.", enDef: "a famous person that you can see in moving pictures", zh: "電影明星", example: "My sister wants to be a movie star.", quiz: false },
+    { id: 26, ch: 2, word: "holiday concert", pos: "n.", enDef: "a school event in which the students sing and play music in front of other people", zh: "節慶音樂會", example: "We sang at the holiday concert.", quiz: true },
+    { id: 27, ch: 2, word: "boring", pos: "adj.", enDef: "not interesting", zh: "無聊的；令人厭煩的", example: "The movie was boring.", quiz: true },
+    { id: 28, ch: 2, word: "almost", pos: "adv.", enDef: "nearly", zh: "幾乎；差不多", example: "It is almost time for lunch.", quiz: false },
+    { id: 29, ch: 2, word: "sure", pos: "adj.", enDef: "when you feel something is true", zh: "確定的；有把握的", example: "I am sure this is your bag.", quiz: false },
+    { id: 30, ch: 2, word: "ice", pos: "n.", enDef: "water that is hard when it is very cold", zh: "冰", example: "There is ice on the road.", quiz: false },
+    // Chapter 3 (31-37)
+    { id: 31, ch: 3, word: "gas", pos: "n.", enDef: "gasoline or petrol; cars need this to work", zh: "汽油", example: "The car needs gas.", quiz: false },
+    { id: 32, ch: 3, word: "hurry", pos: "v.", enDef: "to do something quickly", zh: "趕快；匆忙", example: "Hurry, or we will be late!", quiz: true },
+    { id: 33, ch: 3, word: "worried", pos: "adj.", enDef: "not happy about something and thinking about it a lot", zh: "擔心的", example: "She is worried about her dog.", quiz: true },
+    { id: 34, ch: 3, word: "boss", pos: "n.", enDef: "the person that you work for", zh: "老闆；主管", example: "My boss is kind to everyone.", quiz: false },
+    { id: 35, ch: 3, word: "place", pos: "n.", enDef: "where something is", zh: "地方", example: "This is a good place to read.", quiz: false },
+    { id: 36, ch: 3, word: "show", pos: "v.", enDef: "to help someone to see something", zh: "給……看；展示", example: "Please show me your picture.", quiz: false },
+    { id: 37, ch: 3, word: "magazine", pos: "n.", enDef: "a thin book with lots of pictures in it; you can buy it every week or every month", zh: "雜誌", example: "I read a magazine about animals.", quiz: true },
+    // Chapter 4 (38-43)
+    { id: 38, ch: 4, word: "kid", pos: "v.", enDef: "to say something that is not true", zh: "開玩笑；戲弄", example: "I am only kidding!", quiz: false },
+    { id: 39, ch: 4, word: "throw", pos: "v.", enDef: "to make something move from your hand through the air", zh: "丟；投擲", example: "Throw the ball to me.", quiz: false },
+    { id: 40, ch: 4, word: "pocket", pos: "n.", enDef: "the place in your coat where you can put things", zh: "口袋", example: "I put my keys in my pocket.", quiz: false },
+    { id: 41, ch: 4, word: "stupid", pos: "adj.", enDef: "not thinking well", zh: "愚蠢的；笨的", example: "It was stupid to run across the busy road.", quiz: true },
+    { id: 42, ch: 4, word: "smart", pos: "adj.", enDef: "quick-thinking", zh: "聰明的；反應快的", example: "The smart girl solved the problem quickly.", quiz: false },
+    { id: 43, ch: 4, word: "guy", pos: "n.", enDef: "man", zh: "男人；傢伙（口語）", example: "That guy is my uncle.", quiz: false },
+    // Chapter 5 (44-51)
+    { id: 44, ch: 5, word: "great", pos: "adj.", enDef: "very good", zh: "很棒的", example: "You did a great job!", quiz: false },
+    { id: 45, ch: 5, word: "shout", pos: "v.", enDef: "to say loudly and angrily", zh: "大喊；叫嚷", example: "Do not shout in the classroom.", quiz: false },
+    { id: 46, ch: 5, word: "scream", pos: "v.", enDef: "to give a loud high cry because you are afraid", zh: "尖叫", example: "She screamed when she saw the spider.", quiz: false },
+    { id: 47, ch: 5, word: "shoot", pos: "v.", enDef: "to use a gun", zh: "開槍；射擊", example: "The man tried to shoot the target.", quiz: false },
+    { id: 48, ch: 5, word: "hurt", pos: "adj.", enDef: "in pain and not able to move", zh: "受傷的", example: "The boy is hurt and needs help.", quiz: false },
+    { id: 49, ch: 5, word: "dangerous", pos: "adj.", enDef: "that can kill you", zh: "危險的", example: "It is dangerous to play on the road.", quiz: true },
+    { id: 50, ch: 5, word: "skid", pos: "v.", enDef: "to move without control when going over ice", zh: "打滑", example: "The car skidded on the ice.", quiz: false },
+    { id: 51, ch: 5, word: "crash", pos: "n.", enDef: "a big noise when a car hits something and stops suddenly", zh: "碰撞聲；撞擊", example: "We heard a loud crash outside.", quiz: true },
+    // Chapter 6 (52-65)
+    { id: 52, ch: 6, word: "jump", pos: "v.", enDef: "to move suddenly from one place to a different place", zh: "跳；跳躍", example: "The frog can jump over the rock.", quiz: false },
+    { id: 53, ch: 6, word: "knock", pos: "v.", enDef: "to hit strongly", zh: "敲；撞擊", example: "Please knock on the door before you come in.", quiz: true },
+    { id: 54, ch: 6, word: "close", pos: "adj.", enDef: "near", zh: "近的；靠近的", example: "Our school is close to the park.", quiz: false },
+    { id: 55, ch: 6, word: "river", pos: "n.", enDef: "water that moves in a long line", zh: "河流", example: "The river flows through the town.", quiz: false },
+    { id: 56, ch: 6, word: "bridge", pos: "n.", enDef: "people can go across a river on this", zh: "橋", example: "We walked across the bridge.", quiz: true },
+    { id: 57, ch: 6, word: "slip", pos: "v.", enDef: "to fall suddenly on ice", zh: "滑倒", example: "Be careful not to slip on the ice.", quiz: false },
+    { id: 58, ch: 6, word: "swim", pos: "v.", enDef: "to go through the water moving your arms and legs", zh: "游泳", example: "I can swim across the pool.", quiz: false },
+    { id: 59, ch: 6, word: "snowball", pos: "n.", enDef: "a ball that you make with snow and can throw at someone", zh: "雪球", example: "The boy made a snowball.", quiz: false },
+    { id: 60, ch: 6, word: "freeze", pos: "v.", enDef: "not to move", zh: "停止不動；別動", example: "Freeze! Do not move!", quiz: false },
+    { id: 61, ch: 6, word: "police officer", pos: "n.", enDef: "a man or a woman that works for the police", zh: "警察；警員", example: "The police officer helped us cross the street.", quiz: true },
+    { id: 62, ch: 6, word: "push", pos: "v.", enDef: "to move something quickly and strongly with your hands", zh: "推", example: "Please push the door to open it.", quiz: false },
+    { id: 63, ch: 6, word: "ground", pos: "n.", enDef: "we walk on this", zh: "地面", example: "The ball fell to the ground.", quiz: false },
+    { id: 64, ch: 6, word: "baseball", pos: "n.", enDef: "a game that lots of people play in America; one person throws a ball and another person hits it with a bat", zh: "棒球", example: "We play baseball after school.", quiz: false },
+    { id: 65, ch: 6, word: "pitcher", pos: "n.", enDef: "the person in a baseball team that throws the ball", zh: "投手", example: "The pitcher throws the ball to the batter.", quiz: true }
+  ];
+  const wordByKey = {};
+  WORDS.forEach(w => { wordByKey[w.word.toLowerCase()] = w; });
+
+  // ===================== STATE & STORAGE =====================
+  const STORE_KEY = "kidnap_g5_65words_v3";
+  const defaultState = {
+    zhMode: true,
+    rate: 1.0,
+    chaptersRead: [],
+    masteredIds: [],
+    gamesCleared: { match: false, map: false, timeline: false },
+    bestSprint: null,
+    bestFull: null,
+    studentName: ""
+  };
+  let state = loadState();
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (s) return { ...defaultState, ...s, gamesCleared: { ...defaultState.gamesCleared, ...(s.gamesCleared || {}) } };
+    } catch (e) {}
+    return { ...defaultState, gamesCleared: { ...defaultState.gamesCleared } };
+  }
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    updateTopProgress();
+  }
+  function calcProgress() {
+    const c = (state.chaptersRead.length / 6) * 30;
+    const v = (state.masteredIds.length / 65) * 35;
+    const g = (Object.values(state.gamesCleared).filter(Boolean).length / 3) * 15;
+    const q1 = state.bestSprint !== null ? (state.bestSprint / 20) * 10 : 0;
+    const q2 = state.bestFull !== null ? (state.bestFull / 15) * 10 : 0;
+    return Math.round(c + v + g + q1 + q2);
+  }
+
+  // ===================== TOAST & TTS =====================
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+  }
+  let cachedVoice = null;
+  function pickVoice() {
+    if (!("speechSynthesis" in window)) return null;
+    const vs = window.speechSynthesis.getVoices() || [];
+    cachedVoice = vs.find(v => /en-US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+    return cachedVoice;
+  }
+  if ("speechSynthesis" in window) { pickVoice(); window.speechSynthesis.onvoiceschanged = pickVoice; }
+  let speakSeq = 0;
+  function stopSpeech() {
+    speakSeq++;
+    try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+    document.querySelectorAll(".story-para.speaking").forEach(p => p.classList.remove("speaking"));
+  }
+  function speak(text, cb) {
+    if (!("speechSynthesis" in window)) { showToast(T().noTts); if (cb) cb(); return; }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = state.rate || 1.0;
+      const v = cachedVoice || pickVoice();
+      if (v) u.voice = v;
+      u.onend = () => { if (cb) cb(); };
+      u.onerror = () => { if (cb) cb(); };
+      window.speechSynthesis.speak(u);
+    } catch (e) { if (cb) cb(); }
+  }
+  function speakSeqParas(paras) {
+    stopSpeech();
+    const my = speakSeq;
+    let i = 0;
+    function next() {
+      if (my !== speakSeq || i >= paras.length) {
+        document.querySelectorAll(".story-para.speaking").forEach(p => p.classList.remove("speaking"));
+        return;
+      }
+      document.querySelectorAll(".story-para.speaking").forEach(p => p.classList.remove("speaking"));
+      const el = document.querySelector(`[data-pidx="${i}"]`);
+      if (el) el.classList.add("speaking");
+      speak(paras[i], () => { i++; next(); });
+    }
+    next();
+  }
+
+  // ===================== STORYBOOK / GRAPHIC-NOVEL SVG ILLUSTRATIONS (800x400) =====================
+  const STORY_SVGS = [
+    // Chapter 1: Warm Bookstore vs. Snowy Street + Tom + Folded Clue Map
+    `<svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="c1Sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#15243b"/><stop offset="65%" stop-color="#2e5478"/><stop offset="100%" stop-color="#5c84a8"/>
+        </linearGradient>
+        <linearGradient id="c1Glow" x1="0" y1="0" x2="1" y2="0.4">
+          <stop offset="0%" stop-color="#fde68a" stop-opacity="0.95"/><stop offset="60%" stop-color="#f59e0b" stop-opacity="0.65"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="c1Lamp" cx="50%" cy="40%" r="55%">
+          <stop offset="0%" stop-color="#fef3c7"/><stop offset="45%" stop-color="#fbbf24" stop-opacity="0.45"/><stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="c1Snow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#cbd5e1"/>
+        </linearGradient>
+      </defs>
+      <!-- Sky & Distant Town -->
+      <rect width="800" height="400" fill="url(#c1Sky)"/>
+      <circle cx="670" cy="72" r="32" fill="#fef3c7" opacity="0.9"/>
+      <path d="M0 240 L120 185 L220 225 L360 175 L520 215 L660 170 L800 230 L800 400 L0 400 Z" fill="#1e3550"/>
+      <!-- Snowy Sidewalk -->
+      <path d="M0 295 Q240 278 480 295 T800 288 L800 400 L0 400 Z" fill="url(#c1Snow)"/>
+      <!-- Bookstore Building -->
+      <rect x="40" y="65" width="380" height="245" rx="6" fill="#2c2530" stroke="#0f172a" stroke-width="3"/>
+      <path d="M26 68 L230 22 L434 68 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/>
+      <rect x="75" y="90" width="310" height="36" rx="6" fill="#1f2937" stroke="#f59e0b" stroke-width="2"/>
+      <text x="230" y="114" text-anchor="middle" font-size="18" fill="#fef3c7" font-weight="800" letter-spacing="2">BOOKSTORE &amp; COFFEE</text>
+      <!-- Warm Glowing Window -->
+      <rect x="68" y="142" width="215" height="142" rx="6" fill="#fef3c7" stroke="#451a03" stroke-width="5"/>
+      <rect x="72" y="146" width="207" height="134" fill="#d97706" opacity="0.28"/>
+      <line x1="175" y1="142" x2="175" y2="284" stroke="#451a03" stroke-width="4"/>
+      <line x1="68" y1="214" x2="283" y2="214" stroke="#451a03" stroke-width="4"/>
+      <!-- Bookshelves Silhouette inside -->
+      <rect x="82" y="190" width="76" height="90" fill="#78350f" opacity="0.5"/>
+      <circle cx="145" cy="182" r="28" fill="url(#c1Lamp)"/>
+      <!-- Light Spill onto Snow -->
+      <polygon points="68,284 283,284 520,395 10,395" fill="url(#c1Glow)" opacity="0.48"/>
+      <!-- Bookstore Door -->
+      <rect x="312" y="148" width="78" height="162" rx="4" fill="#451a03" stroke="#0f172a" stroke-width="2.5"/>
+      <rect x="324" y="160" width="54" height="72" rx="2" fill="#fde68a" opacity="0.82"/>
+      <!-- Street Lamp -->
+      <rect x="602" y="115" width="8" height="190" fill="#0f172a"/>
+      <circle cx="606" cy="112" r="14" fill="#fef3c7"/>
+      <circle cx="606" cy="112" r="56" fill="url(#c1Lamp)"/>
+      <!-- Tom (Navy beanie, ochre scarf, dark jacket) -->
+      <g transform="translate(470,152)">
+        <ellipse cx="32" cy="188" rx="42" ry="10" fill="#1e293b" opacity="0.25"/>
+        <!-- Body -->
+        <path d="M8 92 Q32 76 58 92 L66 155 L2 155 Z" fill="#1f2f46" stroke="#0f172a" stroke-width="2.5"/>
+        <!-- Legs -->
+        <rect x="14" y="150" width="14" height="36" rx="4" fill="#334155"/>
+        <rect x="36" y="150" width="14" height="36" rx="4" fill="#334155"/>
+        <!-- Ochre Scarf -->
+        <path d="M12 78 Q32 92 54 78 L52 96 Q32 108 14 96 Z" fill="#e6a825" stroke="#0f172a" stroke-width="2"/>
+        <path d="M40 94 L52 132 L38 134 L30 98 Z" fill="#e6a825" stroke="#0f172a" stroke-width="2"/>
+        <!-- Head -->
+        <circle cx="32" cy="54" r="24" fill="#fed7aa" stroke="#0f172a" stroke-width="2.5"/>
+        <!-- Navy Beanie -->
+        <path d="M8 50 Q10 18 32 18 Q54 18 56 50 Z" fill="#1e3a5f" stroke="#0f172a" stroke-width="2.5"/>
+        <rect x="6" y="44" width="52" height="10" rx="5" fill="#162b47" stroke="#0f172a" stroke-width="2"/>
+        <!-- Face looking down at map -->
+        <circle cx="24" cy="58" r="2.5" fill="#0f172a"/>
+        <circle cx="38" cy="58" r="2.5" fill="#0f172a"/>
+        <path d="M26 68 Q32 65 37 68" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <!-- Folded Clue Map on the Snow -->
+      <g transform="translate(362,334) rotate(-8)">
+        <ellipse cx="44" cy="30" rx="50" ry="12" fill="#1e293b" opacity="0.22"/>
+        <polygon points="0,6 28,0 60,8 88,2 84,32 56,38 26,30 0,36" fill="#fef9c3" stroke="#78350f" stroke-width="2.2"/>
+        <path d="M14 22 Q36 10 56 18 T76 14" fill="none" stroke="#c2413b" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="46" y="29" text-anchor="middle" font-size="9" fill="#c2413b" font-weight="800">12:30 • J-A</text>
+      </g>
+      <!-- Gentle Snowflakes -->
+      <g fill="#fff" opacity="0.8">
+        <circle cx="120" cy="40" r="2.5"/><circle cx="300" cy="30" r="3"/><circle cx="490" cy="58" r="2.5"/>
+        <circle cx="580" cy="35" r="3"/><circle cx="720" cy="95" r="2.8"/><circle cx="755" cy="180" r="2.2"/>
+        <circle cx="650" cy="210" r="2.5"/><circle cx="420" cy="110" r="2"/><circle cx="520" cy="145" r="2.2"/>
+        <circle cx="80" cy="350" r="3"/><circle cx="290" cy="370" r="2.5"/><circle cx="690" cy="330" r="3"/>
+      </g>
+      <rect x="20" y="18" width="132" height="28" rx="14" fill="#152132" fill-opacity="0.8" stroke="#e6a825" stroke-width="1.5"/>
+      <text x="86" y="37" text-anchor="middle" font-size="12" fill="#fef3c7" font-weight="800">CHAPTER 1</text>
+    </svg>`,
+
+    // Chapter 2: Snowy Gas Station at Dusk + Canopy Lights + Magazine Clue
+    `<svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="c2Sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e2948"/><stop offset="55%" stop-color="#475579"/><stop offset="100%" stop-color="#d97757"/>
+        </linearGradient>
+        <linearGradient id="c2Beam" x1="0" y1="0" x2="1" y2="0.2">
+          <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.72"/><stop offset="100%" stop-color="#fef9c3" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="c2Canopy" cx="50%" cy="0%" r="80%">
+          <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.85"/><stop offset="100%" stop-color="#fef9c3" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="800" height="400" fill="url(#c2Sky)"/>
+      <path d="M0 250 Q200 220 420 245 T800 230 L800 400 L0 400 Z" fill="#e2e8f0"/>
+      <!-- Distant Pines -->
+      <polygon points="40,255 70,175 100,255" fill="#1e3a4c"/><polygon points="75,260 108,165 140,260" fill="#152b3b"/>
+      <polygon points="690,255 725,165 760,255" fill="#1e3a4c"/><polygon points="735,260 770,180 800,260" fill="#152b3b"/>
+      <!-- Gas Station Canopy -->
+      <polygon points="150,120 550,120 530,152 170,152" fill="#c2413b" stroke="#0f172a" stroke-width="2.5"/>
+      <rect x="170" y="152" width="360" height="12" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+      <polygon points="180,164 520,164 570,340 130,340" fill="url(#c2Canopy)" opacity="0.55"/>
+      <!-- Pillars & Pumps -->
+      <rect x="210" y="164" width="16" height="146" fill="#475569"/>
+      <rect x="468" y="164" width="16" height="146" fill="#475569"/>
+      <rect x="242" y="218" width="52" height="90" rx="6" fill="#c2413b" stroke="#0f172a" stroke-width="2.5"/>
+      <rect x="250" y="230" width="36" height="22" rx="3" fill="#e6f2f9"/>
+      <text x="350" y="142" text-anchor="middle" font-size="16" fill="#fff" font-weight="800" letter-spacing="2">GAS STATION • 12:00</text>
+      <!-- Car with Bright Headlights -->
+      <g transform="translate(80,262)">
+        <polygon points="158,34 450,8 450,88 158,56" fill="url(#c2Beam)"/>
+        <rect x="0" y="18" width="158" height="44" rx="10" fill="#1f2f46" stroke="#0f172a" stroke-width="2.5"/>
+        <path d="M24 18 L48 0 H116 L138 18 Z" fill="#2c4a6b" stroke="#0f172a" stroke-width="2.5"/>
+        <circle cx="34" cy="64" r="14" fill="#0f172a"/><circle cx="126" cy="64" r="14" fill="#0f172a"/>
+        <circle cx="154" cy="38" r="7" fill="#fef08a"/>
+      </g>
+      <!-- Foreground Magazine Clue Card -->
+      <g transform="translate(555,168) rotate(5)">
+        <rect x="0" y="0" width="172" height="206" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+        <rect x="10" y="10" width="152" height="32" rx="4" fill="#e6a825"/>
+        <text x="86" y="32" text-anchor="middle" font-size="17" fill="#152132" font-weight="800">STAR NEWS</text>
+        <rect x="14" y="50" width="144" height="106" rx="6" fill="#e6f2f9"/>
+        <!-- Jodie-Anne & Anastasia silhouette -->
+        <circle cx="62" cy="96" r="22" fill="#fed7aa" stroke="#1f2f46" stroke-width="2"/>
+        <path d="M40 94 Q62 60 84 94 Z" fill="#e6a825"/>
+        <path d="M36 154 Q62 118 88 154 Z" fill="#6d28d9"/>
+        <circle cx="114" cy="108" r="18" fill="#fed7aa" stroke="#1f2f46" stroke-width="2"/>
+        <path d="M96 106 Q114 82 132 106 Z" fill="#1d6f7a"/>
+        <path d="M92 154 Q114 126 136 154 Z" fill="#1d6f7a"/>
+        <text x="86" y="178" text-anchor="middle" font-size="11" fill="#c2413b" font-weight="800">Jodie-Anne &amp; Anastasia</text>
+        <text x="86" y="194" text-anchor="middle" font-size="9.5" fill="#475569" font-weight="700">Hillside School Concert!</text>
+      </g>
+      <rect x="20" y="18" width="132" height="28" rx="14" fill="#152132" fill-opacity="0.82" stroke="#e6a825" stroke-width="1.5"/>
+      <text x="86" y="37" text-anchor="middle" font-size="12" fill="#fef3c7" font-weight="800">CHAPTER 2</text>
+    </svg>`,
+
+    // Chapter 3: Dramatic Car Interior + Red Coat Pocket (Spare Phone & Map)
+    `<svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="c3Bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#172336"/><stop offset="100%" stop-color="#374b68"/>
+        </linearGradient>
+        <linearGradient id="c3Coat" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#c2413b"/><stop offset="100%" stop-color="#7f1d1d"/>
+        </linearGradient>
+      </defs>
+      <rect width="800" height="400" fill="url(#c3Bg)"/>
+      <!-- Car Window showing snowy pines -->
+      <rect x="30" y="36" width="740" height="175" rx="16" fill="#94a3b8" stroke="#0f172a" stroke-width="6"/>
+      <rect x="30" y="36" width="740" height="175" rx="16" fill="#3b5978" opacity="0.65"/>
+      <polygon points="90,211 135,105 180,211" fill="#152132"/><polygon points="220,211 275,90 330,211" fill="#1e3550"/>
+      <polygon points="560,211 610,112 660,211" fill="#152132"/><polygon points="670,211 720,98 770,211" fill="#1e3550"/>
+      <!-- Tom's Dead Phone (Left) -->
+      <g transform="translate(88,162) rotate(-7)">
+        <rect width="128" height="202" rx="18" fill="#0f172a" stroke="#475569" stroke-width="4"/>
+        <rect x="12" y="20" width="104" height="156" rx="8" fill="#1e293b"/>
+        <rect x="34" y="76" width="58" height="28" rx="4" fill="none" stroke="#ef4444" stroke-width="3"/>
+        <rect x="92" y="84" width="6" height="12" rx="1" fill="#ef4444"/>
+        <rect x="38" y="80" width="10" height="20" fill="#ef4444"/>
+        <text x="64" y="130" text-anchor="middle" font-size="13" fill="#fca5a5" font-weight="800">BATTERY 0%</text>
+      </g>
+      <!-- Rita's Red Coat Pocket (Center-Right) -->
+      <g transform="translate(335,112)">
+        <path d="M10 30 Q180 -10 360 30 L390 288 L-10 288 Z" fill="url(#c3Coat)" stroke="#0f172a" stroke-width="3.5"/>
+        <!-- Pocket Opening -->
+        <path d="M56 115 H314 V246 Q185 280 56 246 Z" fill="#991b1b" stroke="#0f172a" stroke-width="3"/>
+        <!-- Spare Cell Phone sticking out -->
+        <rect x="92" y="34" width="84" height="132" rx="12" fill="#0f172a" stroke="#e2e8f0" stroke-width="3" transform="rotate(-10 134 100)"/>
+        <rect x="104" y="50" width="60" height="94" rx="4" fill="#38bdf8" opacity="0.85" transform="rotate(-10 134 100)"/>
+        <text x="134" y="96" text-anchor="middle" font-size="10" fill="#0f172a" font-weight="800" transform="rotate(-10 134 100)">PHONE #2</text>
+        <!-- Identical Map sticking out -->
+        <g transform="translate(190,46) rotate(10)">
+          <polygon points="0,4 38,0 76,6 110,0 108,118 0,118" fill="#fef9c3" stroke="#78350f" stroke-width="2.5"/>
+          <path d="M16 48 Q55 18 92 42" fill="none" stroke="#c2413b" stroke-width="3" stroke-dasharray="5 3"/>
+          <text x="55" y="74" text-anchor="middle" font-size="13" fill="#c2413b" font-weight="800">MAP #2</text>
+          <text x="55" y="92" text-anchor="middle" font-size="10" fill="#1f2f46" font-weight="700">12:30 p.m.</text>
+        </g>
+        <!-- Pocket Flap -->
+        <path d="M52 140 H318 V158 Q185 178 52 158 Z" fill="#b91c1c" stroke="#0f172a" stroke-width="2.5"/>
+      </g>
+      <rect x="20" y="18" width="132" height="28" rx="14" fill="#152132" fill-opacity="0.85" stroke="#e6a825" stroke-width="1.5"/>
+      <text x="86" y="37" text-anchor="middle" font-size="12" fill="#fef3c7" font-weight="800">CHAPTER 3</text>
+    </svg>`,
+
+    // Chapter 4: Country Lane + Blue Getaway Van Blocking Road + Motion Lines
+    `<svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="c4Sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e3a5f"/><stop offset="100%" stop-color="#cbd5e1"/>
+        </linearGradient>
+        <linearGradient id="c4Van" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/>
+        </linearGradient>
+      </defs>
+      <rect width="800" height="400" fill="url(#c4Sky)"/>
+      <!-- Winter Forest Silhouettes -->
+      <path d="M0 245 L50 150 L95 235 L150 140 L210 240 L265 160 L320 245 L520 245 L580 145 L635 230 L690 135 L750 235 L800 165 L800 400 L0 400 Z" fill="#1b3048"/>
+      <!-- Snowy Road -->
+      <path d="M0 260 Q400 242 800 260 L800 400 L0 400 Z" fill="#f1f5f9"/>
+      <path d="M180 400 L350 250 L460 250 L620 400 Z" fill="#64748b"/>
+      <line x1="405" y1="255" x2="405" y2="395" stroke="#f8fafc" stroke-width="5" stroke-dasharray="18 14"/>
+      <!-- Motion Lines -->
+      <g stroke="#fff" stroke-width="3" opacity="0.7" stroke-linecap="round">
+        <line x1="40" y1="210" x2="170" y2="210"/><line x1="70" y1="234" x2="195" y2="234"/><line x1="20" y1="260" x2="140" y2="260"/>
+      </g>
+      <!-- Long Black Car (Left Background) -->
+      <g transform="translate(54,244)">
+        <rect width="208" height="48" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+        <path d="M26 0 L52 -24 H146 L176 0 Z" fill="#1e293b"/>
+        <circle cx="44" cy="48" r="14" fill="#0f172a"/><circle cx="164" cy="48" r="14" fill="#0f172a"/>
+        <circle cx="204" cy="24" r="6" fill="#fef08a"/>
+      </g>
+      <!-- Blue Getaway Van (Right Foreground) -->
+      <g transform="translate(360,188)">
+        <ellipse cx="165" cy="146" rx="180" ry="18" fill="#0f172a" opacity="0.32"/>
+        <rect x="0" y="18" width="322" height="114" rx="18" fill="url(#c4Van)" stroke="#0f172a" stroke-width="3.5"/>
+        <path d="M210 26 H286 L310 66 H210 Z" fill="#bae6fd" stroke="#0f172a" stroke-width="2.5"/>
+        <rect x="14" y="42" width="166" height="58" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+        <circle cx="72" cy="132" r="24" fill="#0f172a" stroke="#475569" stroke-width="4"/>
+        <circle cx="250" cy="132" r="24" fill="#0f172a" stroke="#475569" stroke-width="4"/>
+        <circle cx="316" cy="96" r="9" fill="#fef08a"/>
+      </g>
+      <rect x="20" y="18" width="132" height="28" rx="14" fill="#152132" fill-opacity="0.85" stroke="#e6a825" stroke-width="1.5"/>
+      <text x="86" y="37" text-anchor="middle" font-size="12" fill="#fef3c7" font-weight="800">CHAPTER 4</text>
+    </svg>`,
+
+    // Chapter 5: Icy Road Skid, Snowy Woods & Police Siren Glow Behind Pines
+    `<svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="c5Sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#334155"/>
+        </linearGradient>
+        <radialGradient id="sirenRed" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ef4444" stop-opacity="0.9"/><stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="sirenBlue" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.9"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="800" height="400" fill="url(#c5Sky)"/>
+      <!-- Distant Siren Reflections -->
+      <circle cx="140" cy="195" r="120" fill="url(#sirenRed)"/>
+      <circle cx="240" cy="195" r="120" fill="url(#sirenBlue)"/>
+      <!-- Pine Forest -->
+      <path d="M0 265 L40 165 L85 265 L125 145 L170 265 L220 155 L270 265 L600 265 L650 130 L705 265 L750 140 L800 265 L800 400 L0 400 Z" fill="#132638"/>
+      <!-- Snowy Ground -->
+      <path d="M0 260 Q400 245 800 262 L800 400 L0 400 Z" fill="#e2e8f0"/>
+      <!-- Tire Skid Marks -->
+      <path d="M60 365 Q210 310 350 285 T540 272" fill="none" stroke="#475569" stroke-width="10" stroke-dasharray="22 8" opacity="0.65"/>
+      <path d="M90 385 Q240 328 370 302 T550 286" fill="none" stroke="#475569" stroke-width="10" stroke-dasharray="22 8" opacity="0.65"/>
+      <!-- Big Snowy Crash Tree -->
+      <rect x="330" y="135" width="32" height="165" fill="#451a03"/>
+      <polygon points="346,36 248,185 444,185" fill="#1e4f3a" stroke="#0f172a" stroke-width="3"/>
+      <polygon points="346,36 298,112 394,112" fill="#f8fafc"/>
+      <!-- Tilted Blue Van crashed into tree -->
+      <g transform="translate(362,188) rotate(14)">
+        <rect width="235" height="92" rx="14" fill="#1d4ed8" stroke="#0f172a" stroke-width="3.5"/>
+        <circle cx="52" cy="92" r="20" fill="#0f172a"/><circle cx="182" cy="92" r="20" fill="#0f172a"/>
+        <polygon points="0,30 -24,18 -14,50" fill="#e6a825"/>
+      </g>
+      <!-- Comic Impact Text -->
+      <text x="275" y="120" text-anchor="middle" font-size="38" fill="#fef08a" stroke="#c2413b" stroke-width="2.5" font-weight="900">SKID!</text>
+      <text x="640" y="112" text-anchor="middle" font-size="40" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5" font-weight="900">CRASH!</text>
+      <rect x="20" y="18" width="132" height="28" rx="14" fill="#152132" fill-opacity="0.85" stroke="#e6a825" stroke-width="1.5"/>
+      <text x="86" y="37" text-anchor="middle" font-size="12" fill="#fef3c7" font-weight="800">CHAPTER 5</text>
+    </svg>`,
+
+    // Chapter 6: Climactic Wooden Bridge + Icy River + Anastasia Pitching Snowball
+    `<svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="c6Sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e2948"/><stop offset="48%" stop-color="#7c4a6b"/><stop offset="100%" stop-color="#f59e0b"/>
+        </linearGradient>
+        <linearGradient id="c6River" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1e3a5f"/>
+        </linearGradient>
+        <radialGradient id="c6PoliceRed" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ef4444" stop-opacity="0.9"/><stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="c6PoliceBlue" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.9"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="800" height="400" fill="url(#c6Sky)"/>
+      <!-- Police Siren Glow Far Right -->
+      <circle cx="670" cy="210" r="95" fill="url(#c6PoliceRed)"/>
+      <circle cx="740" cy="210" r="95" fill="url(#c6PoliceBlue)"/>
+      <!-- Snowy Banks -->
+      <path d="M0 245 Q150 220 260 250 L260 400 L0 400 Z" fill="#f1f5f9"/>
+      <path d="M520 248 Q660 218 800 245 L800 400 L520 400 Z" fill="#e2e8f0"/>
+      <!-- Shimmering Icy River -->
+      <path d="M230 242 H560 L660 400 H140 Z" fill="url(#c6River)"/>
+      <g stroke="#bae6fd" stroke-width="3" opacity="0.65">
+        <line x1="270" y1="295" x2="360" y2="295"/><line x1="390" y1="335" x2="510" y2="335"/><line x1="240" y1="370" x2="340" y2="370"/>
+      </g>
+      <!-- Wooden Bridge -->
+      <path d="M200 252 Q395 190 580 252" fill="none" stroke="#78350f" stroke-width="24" stroke-linecap="round"/>
+      <path d="M200 232 Q395 170 580 232" fill="none" stroke="#451a03" stroke-width="5"/>
+      <!-- Anastasia (Teal Parka, Ponytail, Pitcher Pose) -->
+      <g transform="translate(105,132)">
+        <circle cx="38" cy="36" r="20" fill="#fed7aa" stroke="#0f172a" stroke-width="2.5"/>
+        <!-- Ponytail -->
+        <path d="M20 30 Q2 18 0 46 Q12 40 20 38 Z" fill="#451a03"/>
+        <path d="M18 32 Q38 12 58 32 Z" fill="#451a03"/>
+        <!-- Bright Teal Parka -->
+        <path d="M16 58 Q38 48 62 58 L72 116 H10 Z" fill="#1d6f7a" stroke="#0f172a" stroke-width="2.5"/>
+        <!-- Throwing Arm -->
+        <line x1="56" y1="68" x2="96" y2="48" stroke="#1d6f7a" stroke-width="14" stroke-linecap="round"/>
+        <circle cx="98" cy="46" r="9" fill="#fed7aa"/>
+        <!-- Legs -->
+        <rect x="20" y="114" width="14" height="36" rx="4" fill="#1e293b"/>
+        <rect x="44" y="114" width="14" height="36" rx="4" fill="#1e293b"/>
+      </g>
+      <!-- Flying Bright Snowball & Trajectory -->
+      <path d="M214 172 Q320 92 434 156" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="10 7"/>
+      <circle cx="332" cy="126" r="16" fill="#fff" stroke="#38bdf8" stroke-width="3"/>
+      <!-- Rita on the Bridge (Crimson Coat) -->
+      <g transform="translate(420,126)">
+        <circle cx="28" cy="32" r="18" fill="#fed7aa" stroke="#0f172a" stroke-width="2.5"/>
+        <path d="M10 34 Q28 4 46 34 L48 48 Q28 40 8 48 Z" fill="#0f172a"/>
+        <path d="M8 52 Q28 44 48 52 L58 118 H0 Z" fill="#c2413b" stroke="#0f172a" stroke-width="2.5"/>
+      </g>
+      <text x="332" y="88" text-anchor="middle" font-size="22" fill="#fef3c7" font-weight="900">WHOOSH!</text>
+      <rect x="20" y="18" width="132" height="28" rx="14" fill="#152132" fill-opacity="0.85" stroke="#e6a825" stroke-width="1.5"/>
+      <text x="86" y="37" text-anchor="middle" font-size="12" fill="#fef3c7" font-weight="800">CHAPTER 6</text>
+    </svg>`
+  ];
+
+  // ===================== CHARACTERS & CHAPTERS =====================
+  const CHARACTERS = [
+    { name: "Tom", roleEn: "Comic-Strip Artist", roleZh: "漫畫家", bioEn: "Tom works in Harper drawing adventure comic strips. He finds Joe's dropped map in the bookstore.", bioZh: "Tom 在 Harper 畫冒險連環漫畫，他在書店撿到 Joe 掉落的地圖。", secEn: "Brave and quick-thinking, he escapes with Anastasia across the snowy woods.", secZh: "勇敢又機智，帶著 Anastasia 逃進雪林。", av: `<svg viewBox="0 0 70 70"><rect width="70" height="70" fill="#e6f2f9"/><circle cx="35" cy="32" r="15" fill="#fed7aa" stroke="#1f2f46" stroke-width="2"/><path d="M20 28 Q35 10 50 28 Z" fill="#1e3a5f"/><path d="M16 70 Q20 48 35 48 Q50 48 54 70 Z" fill="#1f2f46"/><rect x="22" y="46" width="26" height="8" rx="4" fill="#e6a825"/></svg>` },
+    { name: "Rita", roleEn: "Gang Boss", roleZh: "綁架首腦", bioEn: "She pretends her car is broken and asks Tom to drive her to the school.", bioZh: "她假裝車子拋錨，請 Tom 開車載她去學校。", secEn: "Carries a gun, spare cell phone, and matching map in her red coat pocket!", secZh: "紅色外套口袋裡藏著槍、備用手機和一模一樣的地圖！", av: `<svg viewBox="0 0 70 70"><rect width="70" height="70" fill="#fde8e7"/><path d="M15 48 Q16 12 35 12 Q54 12 55 48 Z" fill="#0f172a"/><circle cx="35" cy="33" r="14" fill="#fed7aa" stroke="#1f2f46" stroke-width="2"/><path d="M16 70 Q20 48 35 48 Q50 48 54 70 Z" fill="#c2413b"/></svg>` },
+    { name: "Anastasia", roleEn: "13-Year-Old Target", roleZh: "13歲目標少女", bioEn: "Movie star Jodie-Anne Ryan's brave daughter.", bioZh: "電影明星 Jodie-Anne Ryan 的勇敢女兒。", secEn: "Like a baseball pitcher, she knocks Rita off the bridge with a snowball!", secZh: "像棒球投手一樣，用雪球把 Rita 擊落橋下！", av: `<svg viewBox="0 0 70 70"><rect width="70" height="70" fill="#e2f3f5"/><circle cx="35" cy="33" r="14" fill="#fed7aa" stroke="#1f2f46" stroke-width="2"/><path d="M21 29 Q35 14 49 29 Z" fill="#451a03"/><path d="M16 70 Q20 48 35 48 Q50 48 54 70 Z" fill="#1d6f7a"/></svg>` },
+    { name: "Joe & Max", roleEn: "Accomplices", roleZh: "同夥綁匪", bioEn: "They drive the blue getaway van and wait on the country road.", bioZh: "他們開著藍色廂型車在鄉間小路埋伏。", secEn: "The bodyguard shoots Joe in the leg as Max drives away on the ice.", secZh: "逃離時保鑣射中 Joe 的腿。", av: `<svg viewBox="0 0 70 70"><rect width="70" height="70" fill="#e2e8f0"/><circle cx="24" cy="32" r="11" fill="#fed7aa" stroke="#1f2f46" stroke-width="2"/><circle cx="46" cy="34" r="11" fill="#fdba74" stroke="#1f2f46" stroke-width="2"/><path d="M8 70 Q12 46 24 46 Q36 46 40 70 Z" fill="#334155"/><path d="M30 70 Q34 48 46 48 Q58 48 62 70 Z" fill="#1e3a8a"/></svg>` }
+  ];
+
+  const CHAPTERS = [
+    {
+      num: 1, titleEn: "The Map in the Bookstore", titleZh: "第 1 章：書店裡的神秘地圖",
+      paras: [
+        { en: "Tom is a comic strip artist looking for a new idea on a cold winter morning. Snow falls outside the warm bookstore where he drinks coffee.", zh: "在寒冷的冬日早晨，連環漫畫家 Tom 正在尋找新靈感。溫暖的書店外下著雪，他在裡面喝著咖啡。" },
+        { en: "Two men leave fast, and a folded paper map falls to the floor. It shows 12:30 p.m., a school, initials J-A and A, and the word bodyguard.", zh: "兩名男子急忙離開，一張摺疊的紙地圖掉在地上。上面寫著 12:30 p.m.、一間學校、縮寫 J-A 與 A，以及保鑣。" },
+        { en: "Tom meets Rita outside. She asks for a ride and says a tow truck is coming for her car.", zh: "Tom 在門外遇見 Rita，她請 Tom 載她一程，並說拖吊車正在路上。" }
+      ],
+      check: { qEn: "Where does Tom find the folded map?", qZh: "Tom 在哪裡撿到地圖？", opts: ["In the bookstore", "On the bridge", "At the gas station"], ans: 0 }
+    },
+    {
+      num: 2, titleEn: "Gas Station Clues", titleZh: "第 2 章：加油站的線索",
+      paras: [
+        { en: "Tom and Rita drive toward the school. He knows famous movie star Jodie-Anne Ryan is singing at a holiday concert.", zh: "Tom 和 Rita 開車前往學校。他得知著名電影明星 Jodie-Anne Ryan 要參加節慶音樂會。" },
+        { en: "Tom realizes the initials J-A and A mean Jodie-Anne and Anastasia. Someone plans to kidnap them in real life!", zh: "Tom 突然明白縮寫 J-A 與 A 就是她們母女。有人計畫在現實生活中綁架她們！" },
+        { en: "Tom's life is not boring anymore! Around noon, they stop for gas on the icy road.", zh: "Tom 的生活再也不無聊了！中午左右，他們在結冰的路上停下來加油。" }
+      ],
+      check: { qEn: "What event is Jodie-Anne visiting?", qZh: "Jodie-Anne 要去參加什麼活動？", opts: ["A baseball game", "A holiday concert", "A bookstore opening"], ans: 1 }
+    },
+    {
+      num: 3, titleEn: "The Trap & The Magazine", titleZh: "第 3 章：圈套與雜誌線索",
+      paras: [
+        { en: "Inside the gas station, Tom is worried and wants to hurry. The clerk shows him a magazine with Jodie-Anne and Anastasia.", zh: "在加油站裡，Tom 很擔心也想趕快行動。店員給他看一本登有她們母女的雜誌。" },
+        { en: "Tom tries to call the police, but his cell phone battery is dead.", zh: "Tom 想打電話報警，但他的手機沒電了。" },
+        { en: "When Rita goes inside, Tom checks her red coat pocket in the car. He finds a spare phone and the same map — Rita is the boss!", zh: "趁 Rita 進商店時，Tom 檢查她紅色外套的口袋，發現備用手機與一模一樣的地圖——Rita 才是幕後首腦！" }
+      ],
+      check: { qEn: "Who is secretly the boss of the gang?", qZh: "誰才是幕後首腦？", opts: ["Tom", "Rita", "Anastasia"], ans: 1 }
+    },
+    {
+      num: 4, titleEn: "The Blue Van", titleZh: "第 4 章：藍色廂型車",
+      paras: [
+        { en: "Rita pulls a gun and forces Tom to drive to a snowy country road. 'Don't be stupid!' she shouts.", zh: "Rita 掏出槍逼 Tom 開到積雪的鄉間小路。「別犯傻！」她大吼。" },
+        { en: "Smart Tom tries to stay calm. Soon Joe and Max appear in a blue van and kidnap Anastasia from her mother's black car.", zh: "聰明的 Tom 保持冷靜。很快 Joe 和 Max 開著藍色廂型車出現，從黑色轎車綁走 Anastasia。" },
+        { en: "They push both Tom and Anastasia into the back of the van.", zh: "他們把 Tom 和 Anastasia 都推進廂型車後面。" }
+      ],
+      check: { qEn: "What color is the kidnappers' van?", qZh: "綁匪的廂型車是什麼顏色？", opts: ["Red", "Blue", "Yellow"], ans: 1 }
+    },
+    {
+      num: 5, titleEn: "Crash & Escape", titleZh: "第 5 章：打滑撞樹與逃脫",
+      paras: [
+        { en: "The bodyguard acts fast and has to shoot Joe in the leg. Joe shouts in pain as the van speeds away.", zh: "保鑣反應迅速，開槍射中 Joe 的腿。廂型車加速逃離時，Joe 痛得大喊。" },
+        { en: "Driving fast on the ice is dangerous! Suddenly the van begins to skid and hits a big snowy tree with a loud crash!", zh: "在冰上開快車非常危險！突然廂型車開始打滑，伴隨巨大碰撞聲撞上大樹！" },
+        { en: "Tom and Anastasia escape into the snowy woods while police sirens glow far behind.", zh: "遠方警車閃燈亮起，Tom 和 Anastasia 趁機逃進積雪的樹林。" }
+      ],
+      check: { qEn: "Why does the blue van crash into a tree?", qZh: "藍色廂型車為什麼撞樹？", opts: ["It skids on the ice.", "It runs out of gas.", "Tom drives it."], ans: 0 }
+    },
+    {
+      num: 6, titleEn: "Snowball on the Bridge", titleZh: "第 6 章：橋上的雪球",
+      paras: [
+        { en: "They jump across rocks and reach a narrow bridge over a cold river. Tom begins to slip and falls into the freezing water!", zh: "他們跳過石頭，來到橫跨冰河的窄橋。Tom 突然滑倒掉進冰冷河水裡！" },
+        { en: "Rita points her gun, but Anastasia makes a hard snowball and throws it like a baseball pitcher — knocking Rita off balance!", zh: "Rita 舉起槍，但 Anastasia 做出一顆硬雪球，像棒球投手一樣丟出去，打得 Rita 失去平衡！" },
+        { en: "A police officer arrives just in time and shouts, 'Freeze!' The gang is caught, and Tom finally has his best real-life comic strip!", zh: "警員及時趕到大喊「別動！」綁匪全數落網，Tom 終於擁有最棒的真實漫畫故事！" }
+      ],
+      check: { qEn: "How does Anastasia stop Rita?", qZh: "Anastasia 怎麼阻止 Rita？", opts: ["Throws a snowball like a pitcher", "Calls a tow truck", "Drives the van"], ans: 0 }
+    }
+  ];
+
+  // ===================== APP VIEW STATE =====================
+  let activeTab = "overview";
+  let currentCh = 0;
+  let wbFilter = "all"; // 'all' | 'quiz' | 1..6
+  let wbStatus = "all";
+  let wbSearch = "";
+  let wbView = "cards"; // 'cards' | 'table'
+  let activeGame = "match";
+  let matchDeck = "quiz"; // 'quiz' | 1..6
+  let matchMode = "zh";
+  let matchPairs = [], matchSelL = null, matchSelR = null, matchDone = [], matchTries = 0, matchStreak = 0;
+
+  let tlEvents = [
+    { id: 1, en: "Tom finds Joe's dropped map in the bookstore.", zh: "Tom 在書店撿到 Joe 掉落的地圖。" },
+    { id: 2, en: "Tom sees Jodie-Anne & Anastasia in a gas station magazine.", zh: "Tom 在加油站雜誌上看到母女倆。" },
+    { id: 3, en: "Tom finds a spare phone and map in Rita's coat pocket.", zh: "Tom 在 Rita 外套口袋發現備用手機與地圖。" },
+    { id: 4, en: "The bodyguard shoots Joe in the leg as the blue van leaves.", zh: "廂型車逃離時，保鑣射中 Joe 的腿。" },
+    { id: 5, en: "The van skids on the ice and crashes into a tree.", zh: "廂型車在冰面上打滑撞上大樹。" },
+    { id: 6, en: "Anastasia throws a snowball at Rita like a baseball pitcher.", zh: "Anastasia 像棒球投手一樣朝 Rita 丟出雪球。" }
+  ];
+  let tlOrder = [...tlEvents].sort(() => Math.random() - 0.5);
+  let tlChecked = false;
+
+  let quizMode = "sprint"; // 'sprint' (20Q) | 'full' (15Q)
+  let quizItems = [];
+  let qIdx = 0, qAnswers = [], qShowHint = false;
+
+  // ===================== LANGUAGE & HEADER =====================
+  function updateTopProgress() {
+    const p = calcProgress();
+    document.getElementById("progressLabel").textContent = T().progressLabel(p);
+    document.getElementById("progressFill").style.width = p + "%";
+  }
+
+  function applyLang() {
+    const t = T();
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.pageTitle;
+    document.getElementById("uiBrandTitle").textContent = t.brandTitle;
+    document.getElementById("uiBrandSub").textContent = t.brandSub;
+    const zBtn = document.getElementById("zhToggleBtn");
+    zBtn.textContent = t.zhBtn;
+    zBtn.className = "ctrl-btn " + (state.zhMode ? "zh-on" : "zh-off");
+    document.getElementById("uiSpeedLabel").textContent = t.speedLabel;
+    document.getElementById("stopSpeechBtn").textContent = "⏹ " + t.stopBtn;
+    document.getElementById("resetBtn").textContent = t.resetBtn;
+    document.getElementById("closeModalBtn").textContent = t.closeBtn;
+    document.getElementById("uiFooter").textContent = t.footer;
+    updateTopProgress();
+
+    if (!state.zhMode && matchMode === "zh") matchMode = "clue";
+    if (state.zhMode && matchMode === "clue") matchMode = "zh";
+
+    document.getElementById("mainNav").innerHTML = Object.keys(t.tabs).map(k =>
+      `<button class="nav-tab ${activeTab === k ? "active" : ""}" data-tab="${k}" type="button">${t.tabs[k]}</button>`
+    ).join("");
+  }
+
+  function renderAll() {
+    applyLang();
+    renderOverview();
+    renderReader();
+    renderVocab();
+    renderGames();
+    renderQuiz();
+  }
+
+  // ===================== TAB 1: OVERVIEW =====================
+  function renderOverview() {
+    const t = T();
+    const quizMastered = WORDS.filter(w => w.quiz && state.masteredIds.includes(w.id)).length;
+    const bestText = state.bestSprint !== null ? `${state.bestSprint}/20` : (state.bestFull !== null ? `${state.bestFull}/15` : "-");
+    document.getElementById("tab-overview").innerHTML = `
+      <div class="hero">
+        <div>
+          <span class="hero-badge">${t.heroBadge}</span>
+          <h1>${t.heroTitle}</h1>
+          <p><strong>${t.heroMeta}</strong></p>
+          <p>${t.heroIntro}</p>
+          <div class="pill-row">${t.heroPills.map(p => `<span class="pill-light">${p}</span>`).join("")}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn btn-amber" data-jump="reader" type="button">📖 ${t.ctaRead}</button>
+            <button class="btn" data-jump="vocab" type="button">🔤 ${t.ctaVocab}</button>
+          </div>
+        </div>
+        <div class="hero-art">${STORY_SVGS[0]}</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-tile"><div class="stat-num">${state.chaptersRead.length}/6</div><div class="stat-lbl">${t.statChapters}</div></div>
+        <div class="stat-tile"><div class="stat-num">${state.masteredIds.length}/65</div><div class="stat-lbl">${t.statWords}</div></div>
+        <div class="stat-tile"><div class="stat-num">${quizMastered}/20</div><div class="stat-lbl">${t.statQuizWords}</div></div>
+        <div class="stat-tile"><div class="stat-num">${bestText}</div><div class="stat-lbl">${t.statBest}</div></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">🕵️ ${t.charsTitle}</h2>
+        <div class="char-grid">
+          ${CHARACTERS.map((c, i) => `
+            <div class="char-card">
+              <div class="char-head">
+                <div class="char-av">${c.av}</div>
+                <div>
+                  <h3 style="margin:0;color:var(--navy);">${c.name}</h3>
+                  <div class="char-role">${state.zhMode ? c.roleEn + " · " + c.roleZh : c.roleEn}</div>
+                </div>
+              </div>
+              <p style="margin:0;font-size:0.88rem;">${c.bioEn}</p>
+              ${state.zhMode ? `<div class="zh-box">${c.bioZh}</div>` : ""}
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
+                <button class="btn btn-sm" data-say="${c.bioEn.replace(/"/g,'&quot;')}" type="button">🔊 ${t.listenBtn}</button>
+                <button class="btn btn-sm btn-crimson" data-sec="${i}" type="button">🔒 ${t.secretBtn}</button>
+              </div>
+              <div class="secret-box" id="sec-${i}">${state.zhMode ? c.secZh : c.secEn}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  // ===================== TAB 2: STORY READER =====================
+  function hlText(str) {
+    let out = str;
+    const keys = Object.keys(wordByKey).sort((a, b) => b.length - a.length);
+    keys.forEach(k => {
+      const esc = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`\\b(${esc}s?|${esc}ed)\\b`, "gi");
+      out = out.replace(re, m => `<span class="vocab-hl" data-vw="${k}">${m}</span>`);
+    });
+    return out;
+  }
+
+  function renderReader() {
+    const t = T();
+    const ch = CHAPTERS[currentCh];
+    const done = state.chaptersRead.includes(ch.num);
+    document.getElementById("tab-reader").innerHTML = `
+      <div class="card">
+        <div class="ch-pills">
+          ${CHAPTERS.map((c, i) => {
+            const d = state.chaptersRead.includes(c.num);
+            return `<button class="ch-pill ${i === currentCh ? "active" : ""} ${d ? "done" : ""}" data-ch="${i}" type="button">${t.chPrefix}${c.num} ${d ? "✓" : ""}</button>`;
+          }).join("")}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;color:var(--navy);">Chapter ${ch.num}: ${ch.titleEn}</h2>
+            ${state.zhMode ? `<div style="color:var(--slate);font-weight:700;">${ch.titleZh}</div>` : ""}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-amber" id="readAllBtn" type="button">🔊 ${t.readChapter}</button>
+            <button class="btn btn-sm ${done ? "btn-pine" : ""}" id="markChBtn" type="button">${done ? t.markedRead : t.markRead}</button>
+          </div>
+        </div>
+        <div class="story-art-frame">${STORY_SVGS[currentCh]}</div>
+        ${ch.paras.map((p, i) => `
+          <div class="story-para" data-pidx="${i}">
+            <div class="para-row">
+              <p class="para-en">${hlText(p.en)}</p>
+              <button class="btn btn-sm" data-say="${p.en.replace(/"/g,'&quot;')}" type="button">🔊</button>
+            </div>
+            ${state.zhMode ? `<div class="zh-box" style="margin-top:6px;">${p.zh}</div>` : ""}
+          </div>
+        `).join("")}
+        <div class="check-box">
+          <strong>🔍 ${t.checkLabel}</strong> ${ch.check.qEn}
+          ${state.zhMode ? `<div style="font-size:0.85rem;color:var(--slate);">${ch.check.qZh}</div>` : ""}
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            ${ch.check.opts.map((o, i) => `<button class="btn btn-sm" data-copt="${i}" type="button">${o}</button>`).join("")}
+          </div>
+          <div id="chFb" style="margin-top:8px;font-weight:800;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:16px;">
+          <button class="btn btn-sm" id="prevChBtn" ${currentCh === 0 ? "disabled" : ""} type="button">${t.prevBtn}</button>
+          <button class="btn btn-sm btn-navy" id="nextChBtn" ${currentCh === 5 ? "disabled" : ""} type="button">${t.nextBtn}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function showWordModal(key) {
+    const w = wordByKey[key.toLowerCase()];
+    if (!w) return;
+    const t = T();
+    document.getElementById("modalBody").innerHTML = `
+      <div style="display:flex;justify-content:center;gap:6px;margin-bottom:6px;">
+        <span class="ch-tag">Ch.${w.ch}</span>
+        ${w.quiz ? `<span class="star-badge">${t.quizBadge}</span>` : ""}
+      </div>
+      <h3 style="margin:2px 0;color:var(--navy);font-size:1.35rem;">${w.word} <span style="font-size:0.86rem;color:var(--crimson);">(${w.pos})</span></h3>
+      ${state.zhMode ? `<div style="font-size:1.08rem;font-weight:800;color:var(--pine);margin:4px 0;">${w.zh}</div>` : ""}
+      <p style="font-size:0.9rem;margin:6px 0;">${w.enDef}</p>
+      <p style="font-size:0.86rem;color:var(--slate);margin:6px 0;"><em>"${w.example}"</em></p>
+      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button class="btn btn-sm btn-amber" data-say="${w.word.replace(/"/g,'&quot;')}" type="button">🔊 ${t.wordAudio}</button>
+        <button class="btn btn-sm" data-say="${w.enDef.replace(/"/g,'&quot;')}" type="button">🔊 ${t.defAudio}</button>
+        <button class="btn btn-sm" data-say="${w.example.replace(/"/g,'&quot;')}" type="button">🔊 ${t.exAudio}</button>
+      </div>
+    `;
+    document.getElementById("vocabModal").classList.add("open");
+  }
+
+  // ===================== TAB 3: WORD BANK (65 WORDS) =====================
+  function renderVocab() {
+    const t = T();
+    const q = wbSearch.trim().toLowerCase();
+    const list = WORDS.filter(w => {
+      if (wbFilter === "quiz" && !w.quiz) return false;
+      if (typeof wbFilter === "number" && w.ch !== wbFilter) return false;
+      const m = state.masteredIds.includes(w.id);
+      if (wbStatus === "mastered" && !m) return false;
+      if (wbStatus === "learning" && m) return false;
+      if (q && !(w.word.toLowerCase().includes(q) || w.enDef.toLowerCase().includes(q) || (state.zhMode && w.zh.includes(q)))) return false;
+      return true;
+    });
+
+    const content = !list.length
+      ? `<p style="text-align:center;color:var(--slate);padding:24px;">${t.emptyWb}</p>`
+      : wbView === "table"
+        ? `<div class="table-wrap"><table class="wb-table">
+            <thead><tr><th>${t.thNum}</th><th>${t.thWord}</th><th>${t.thPos}</th><th>${t.thDef}</th><th>${t.thEx}</th><th>${t.thAct}</th></tr></thead>
+            <tbody>${list.map(w => {
+              const m = state.masteredIds.includes(w.id);
+              return `<tr class="${w.quiz ? "quiz-row" : ""}">
+                <td><strong>${w.id}</strong><br><span class="ch-tag">Ch.${w.ch}</span></td>
+                <td><strong>${w.word}</strong> ${w.quiz ? `<br><span class="star-badge">${t.quizBadge}</span>` : ""}</td>
+                <td>${w.pos}</td>
+                <td>${w.enDef}${state.zhMode ? `<br><strong style="color:var(--pine);">${w.zh}</strong>` : ""}</td>
+                <td><em>${w.example}</em></td>
+                <td>
+                  <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                    <button class="btn btn-sm" data-say="${w.word.replace(/"/g,'&quot;')}" type="button">🔊 ${t.wordAudio}</button>
+                    <button class="btn btn-sm" data-say="${w.example.replace(/"/g,'&quot;')}" type="button">🔊 ${t.exAudio}</button>
+                    <button class="btn btn-sm ${m ? "btn-pine" : ""}" data-master="${w.id}" type="button">${m ? t.masteredBtn : t.masterBtn}</button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join("")}</tbody></table></div>`
+        : `<div class="vocab-grid">${list.map(w => {
+            const m = state.masteredIds.includes(w.id);
+            return `<div class="flip-card ${w.quiz ? "is-quiz" : ""}">
+              <div class="flip-inner">
+                <div class="flip-face">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span class="ch-tag">Ch.${w.ch} #${w.id}</span>
+                    ${w.quiz ? `<span class="star-badge">${t.quizBadge}</span>` : `<span></span>`}
+                  </div>
+                  <div>
+                    <div class="v-word">${w.word}</div>
+                    <div class="v-pos">${w.pos}</div>
+                    ${state.zhMode ? `<div style="text-align:center;font-weight:800;color:var(--pine);margin-top:6px;">${w.zh}</div>` : ""}
+                    <div style="text-align:center;font-size:0.74rem;color:var(--slate);margin-top:8px;">${t.tapFlip}</div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;gap:6px;">
+                    <button class="btn btn-sm" data-say="${w.word.replace(/"/g,'&quot;')}" type="button">🔊 ${t.wordAudio}</button>
+                    <button class="btn btn-sm ${m ? "btn-pine" : ""}" data-master="${w.id}" type="button">${m ? t.masteredBtn : t.masterBtn}</button>
+                  </div>
+                </div>
+                <div class="flip-face flip-back">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="color:var(--navy);">${w.word} (${w.pos})</strong>
+                    ${w.quiz ? `<span class="star-badge">★</span>` : ""}
+                  </div>
+                  ${state.zhMode ? `<div style="font-weight:800;color:var(--pine);">${w.zh}</div>` : ""}
+                  <div style="font-size:0.84rem;">${w.enDef}</div>
+                  <div style="font-size:0.82rem;color:var(--slate);"><em>"${w.example}"</em></div>
+                  <div style="display:flex;justify-content:center;gap:6px;">
+                    <button class="btn btn-sm btn-amber" data-say="${w.enDef.replace(/"/g,'&quot;')}" type="button">🔊 ${t.defAudio}</button>
+                    <button class="btn btn-sm" data-say="${w.example.replace(/"/g,'&quot;')}" type="button">🔊 ${t.exAudio}</button>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+          }).join("")}</div>`;
+
+    document.getElementById("tab-vocab").innerHTML = `
+      <div class="card">
+        <h2 class="section-title">🔤 ${t.wbTitle}</h2>
+        <div class="wb-controls">
+          <div class="chip-row">
+            <button class="chip ${wbFilter === "all" ? "active" : ""}" data-wbf="all" type="button">${t.wbFilters.all}</button>
+            <button class="chip star-chip ${wbFilter === "quiz" ? "active" : ""}" data-wbf="quiz" type="button">${t.wbFilters.quiz}</button>
+            ${[1,2,3,4,5,6].map(n => `<button class="chip ${wbFilter === n ? "active" : ""}" data-wbf="${n}" type="button">Ch.${n}</button>`).join("")}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input id="wbSearchInput" class="search-input" type="search" value="${wbSearch.replace(/"/g,'&quot;')}" placeholder="${t.searchPh}">
+            <button class="btn btn-sm btn-navy" id="wbViewBtn" type="button">${wbView === "cards" ? t.viewTable : t.viewCards}</button>
+          </div>
+        </div>
+        <div class="chip-row" style="margin-bottom:14px;">
+          ${Object.keys(t.wbStatus).map(k => `<button class="chip ${wbStatus === k ? "active" : ""}" data-wbs="${k}" type="button">${t.wbStatus[k]}</button>`).join("")}
+        </div>
+        ${content}
+      </div>
+    `;
+    const si = document.getElementById("wbSearchInput");
+    if (si) si.addEventListener("input", e => { wbSearch = e.target.value; renderVocab(); const n = document.getElementById("wbSearchInput"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
+  }
+
+  // ===================== TAB 4: GAMES =====================
+  const CLUE_PINS = {
+    "12:30 p.m.": { en: "12:30 p.m. — The time planned for the kidnapping.", zh: "12:30 p.m. — 綁架行動預定的時間。" },
+    "High School": { en: "High School — Hillside School in Bridgewater.", zh: "High School — 位於 Bridgewater 的 Hillside School。" },
+    "J-A": { en: "J-A — Jodie-Anne Ryan (famous movie star).", zh: "J-A — 電影明星 Jodie-Anne Ryan。" },
+    "A": { en: "A — Anastasia (13-year-old daughter).", zh: "A — 13歲女兒 Anastasia。" },
+    "bodyguard": { en: "bodyguard — Fast security guard who calls the police!", zh: "bodyguard — 反應迅速並報警的保鑣！" }
+  };
+  const DIR_EN = "Go out of the gas station, turn left, and go straight on. At the intersection, turn left. Go past the train station on the right, and go over the first crossroads into Bridgewater. Go past the video store on the left and the bookstore on the right. At the next crossroads turn right. Go down the hill past the hotel. Take the second road on the left. Go over the bridge and turn right: Hillside School is on your left.";
+  const ROUTE_PTS = [[520,305],[570,305],[570,220],[250,220],[250,95],[75,95],[75,42]];
+  let carRaf = null;
+
+  function setupMatch() {
+    const pool = matchDeck === "quiz" ? WORDS.filter(w => w.quiz) : WORDS.filter(w => w.ch === matchDeck);
+    matchPairs = [...pool].sort(() => Math.random() - 0.5).slice(0, 6);
+    matchDone = []; matchSelL = null; matchSelR = null; matchTries = 0; matchStreak = 0;
+  }
+
+  function renderGames() {
+    const t = T();
+    document.getElementById("tab-games").innerHTML = `
+      <div class="card">
+        <div class="sub-tabs">
+          ${Object.keys(t.gameTabs).map(k => `<button class="btn btn-sm ${activeGame === k ? "btn-amber" : ""}" data-game="${k}" type="button">${t.gameTabs[k]}</button>`).join("")}
+        </div>
+        <div id="gameInner"></div>
+      </div>
+    `;
+    if (activeGame === "match") renderMatch();
+    else if (activeGame === "map") renderMap();
+    else renderTimeline();
+  }
+
+  function renderMatch() {
+    const t = T();
+    if (!matchPairs.length) setupMatch();
+    const right = [...matchPairs].sort((a, b) => a.word.localeCompare(b.word));
+    const modes = Object.keys(t.matchModes);
+    if (!modes.includes(matchMode)) matchMode = modes[0];
+    document.getElementById("gameInner").innerHTML = `
+      <div class="wb-controls">
+        <div class="chip-row">
+          <button class="chip star-chip ${matchDeck === "quiz" ? "active" : ""}" data-mdeck="quiz" type="button">${t.matchDeckQuiz}</button>
+          ${[1,2,3,4,5,6].map(n => `<button class="chip ${matchDeck === n ? "active" : ""}" data-mdeck="${n}" type="button">Ch.${n}</button>`).join("")}
+        </div>
+        <div class="chip-row">
+          ${modes.map(m => `<button class="chip ${matchMode === m ? "active" : ""}" data-mmode="${m}" type="button">${t.matchModes[m]}</button>`).join("")}
+        </div>
+        <div style="font-weight:800;font-size:0.84rem;">${t.matchStat(matchDone.length, matchTries, matchStreak)}</div>
+        <button class="btn btn-sm btn-navy" id="newMatchBtn" type="button">🔀 ${t.newRound}</button>
+      </div>
+      <div class="match-grid">
+        <div class="match-col">
+          ${matchPairs.map(w => `<button class="match-card ${matchDone.includes(w.id)?"matched":""} ${matchSelL===w.id?"selected":""}" data-ml="${w.id}" ${matchDone.includes(w.id)?"disabled":""} type="button">🔊 ${w.word} ${w.quiz?"★":""}</button>`).join("")}
+        </div>
+        <div class="match-col">
+          ${right.map(w => {
+            const label = matchMode === "zh" ? w.zh : matchMode === "def" ? w.enDef : w.example.replace(new RegExp(w.word, "gi"), "_____");
+            return `<button class="match-card ${matchDone.includes(w.id)?"matched":""} ${matchSelR===w.id?"selected":""}" data-mr="${w.id}" ${matchDone.includes(w.id)?"disabled":""} type="button">${label}</button>`;
+          }).join("")}
+        </div>
+      </div>
+      <div id="matchMsg" style="margin-top:12px;font-weight:800;text-align:center;"></div>
+    `;
+  }
+
+  function renderMap() {
+    const t = T();
+    document.getElementById("gameInner").innerHTML = `
+      <h3 style="margin:0 0 8px;color:var(--navy);">${t.mapPartA}</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${Object.keys(CLUE_PINS).map(k => `<button class="btn btn-sm" data-pin="${k}" type="button">📌 ${k}</button>`).join("")}
+      </div>
+      <div class="clue-detail" id="clueDetail">${t.mapPrompt}</div>
+      <h3 style="margin:12px 0 6px;color:var(--navy);">${t.mapPartB}</h3>
+      <p style="font-size:0.88rem;margin:0 0 8px;">${DIR_EN}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <button class="btn btn-sm btn-amber" data-say="${DIR_EN.replace(/"/g,'&quot;')}" type="button">🔊 ${t.mapReadBtn}</button>
+        <button class="btn btn-sm btn-navy" id="showRouteBtn" type="button">🚗 ${t.mapShowRoute}</button>
+        <button class="btn btn-sm" id="resetMapBtn" type="button">${t.mapReset}</button>
+      </div>
+      <div class="map-wrap">
+        <svg viewBox="0 0 640 350">
+          <rect width="640" height="350" fill="#edf5ef"/>
+          <path d="M125 0 Q105 90 125 180 T115 350" fill="none" stroke="#6ca6c9" stroke-width="26"/>
+          <g fill="none" stroke="#94a3b8" stroke-width="24" stroke-linecap="square">
+            <line x1="510" y1="305" x2="570" y2="305"/><line x1="570" y1="305" x2="570" y2="220"/>
+            <line x1="570" y1="220" x2="250" y2="220"/><line x1="420" y1="120" x2="420" y2="310"/>
+            <line x1="250" y1="55" x2="250" y2="310"/><line x1="250" y1="155" x2="170" y2="155"/>
+            <line x1="250" y1="95" x2="75" y2="95"/><line x1="75" y1="95" x2="75" y2="25"/>
+          </g>
+          <rect x="108" y="82" width="34" height="26" fill="#78350f" stroke="#1f2f46" stroke-width="2"/>
+          <polyline id="solRoute" points="520,305 570,305 570,220 250,220 250,95 75,95 75,42" fill="none" stroke="#1e6b45" stroke-width="5" stroke-dasharray="7 5" style="display:none;"/>
+          <circle id="carDot" cx="520" cy="305" r="8" fill="#c2413b" stroke="#fff" stroke-width="2.5"/>
+          <rect x="445" y="285" width="70" height="40" rx="5" fill="#c2413b" stroke="#1f2f46" stroke-width="2"/>
+          <text x="480" y="303" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold">START</text>
+          <text x="480" y="315" text-anchor="middle" font-size="8.5" fill="#fdf3d7">Gas Station</text>
+          <rect x="462" y="162" width="72" height="36" rx="5" fill="#475569"/><text x="498" y="184" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold">Train Station</text>
+          <rect x="292" y="242" width="72" height="36" rx="5" fill="#6d28d9"/><text x="328" y="264" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold">Video Store</text>
+          <rect x="292" y="162" width="72" height="36" rx="5" fill="#78350f"/><text x="328" y="184" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold">Bookstore</text>
+          <rect x="172" y="128" width="54" height="32" rx="5" fill="#264663"/><text x="199" y="148" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold">Hotel</text>
+          <g class="bldg-target" data-school="A"><rect x="386" y="76" width="68" height="38" rx="7" fill="#fdf3d7" stroke="#1f2f46" stroke-width="2.5"/><text x="420" y="99" text-anchor="middle" font-size="11" font-weight="bold">School A</text></g>
+          <g class="bldg-target" data-school="B"><rect x="216" y="280" width="68" height="38" rx="7" fill="#fdf3d7" stroke="#1f2f46" stroke-width="2.5"/><text x="250" y="303" text-anchor="middle" font-size="11" font-weight="bold">School B</text></g>
+          <g class="bldg-target" data-school="C"><rect x="4" y="24" width="58" height="38" rx="7" fill="#fdf3d7" stroke="#1f2f46" stroke-width="2.5"/><text x="33" y="47" text-anchor="middle" font-size="10.5" font-weight="bold">School C</text></g>
+          <g class="bldg-target" data-school="D"><rect x="190" y="16" width="68" height="38" rx="7" fill="#fdf3d7" stroke="#1f2f46" stroke-width="2.5"/><text x="224" y="39" text-anchor="middle" font-size="11" font-weight="bold">School D</text></g>
+        </svg>
+      </div>
+      <div id="mapFb" style="margin-top:10px;font-weight:800;"></div>
+    `;
+  }
+
+  function animateCar() {
+    const line = document.getElementById("solRoute");
+    const dot = document.getElementById("carDot");
+    if (!line || !dot) return;
+    line.style.display = "block";
+    if (carRaf) cancelAnimationFrame(carRaf);
+    let seg = 0, p = 0;
+    function step() {
+      if (seg >= ROUTE_PTS.length - 1) return;
+      const [x1, y1] = ROUTE_PTS[seg], [x2, y2] = ROUTE_PTS[seg + 1];
+      p += 0.04;
+      if (p >= 1) { p = 0; seg++; }
+      const k = Math.min(p, 1);
+      dot.setAttribute("cx", x1 + (x2 - x1) * k);
+      dot.setAttribute("cy", y1 + (y2 - y1) * k);
+      if (seg < ROUTE_PTS.length - 1) carRaf = requestAnimationFrame(step);
+    }
+    carRaf = requestAnimationFrame(step);
+  }
+
+  function renderTimeline() {
+    const t = T();
+    document.getElementById("gameInner").innerHTML = `
+      <div class="wb-controls">
+        <strong>${t.tlHint}</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" id="tlShufBtn" type="button">🔀 ${t.tlShuffle}</button>
+          <button class="btn btn-sm btn-amber" id="tlChkBtn" type="button">✓ ${t.tlCheck}</button>
+        </div>
+      </div>
+      ${tlOrder.map((ev, i) => `
+        <div class="tl-item ${tlChecked ? (ev.id === i + 1 ? "ok" : "bad") : ""}">
+          <div class="tl-num">${i + 1}</div>
+          <div style="flex:1;"><strong>${ev.en}</strong>${state.zhMode ? `<div style="font-size:0.82rem;color:var(--slate);">${ev.zh}</div>` : ""}</div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <button class="btn btn-sm" data-up="${i}" ${i===0?"disabled":""} type="button">↑</button>
+            <button class="btn btn-sm" data-dn="${i}" ${i===5?"disabled":""} type="button">↓</button>
+          </div>
+        </div>
+      `).join("")}
+      <div id="tlFb" style="font-weight:800;margin-top:10px;"></div>
+    `;
+  }
+
+  // ===================== TAB 5: DUAL QUIZ & PRINTABLE SVG CERTIFICATE =====================
+  function buildQuizItems(mode) {
+    if (mode === "sprint") {
+      const qs = WORDS.filter(w => w.quiz);
+      return qs.map(w => {
+        const distractors = WORDS.filter(x => x.id !== w.id).sort(() => Math.random() - 0.5).slice(0, 2);
+        const opts = [w, ...distractors].sort(() => Math.random() - 0.5);
+        return {
+          q: `Which word means: "${w.enDef}"?`,
+          opts: opts.map(o => o.word),
+          ans: opts.findIndex(o => o.id === w.id),
+          hintEn: `Starts with "${w.word[0].toUpperCase()}" (${w.pos})`,
+          hintZh: `中文提示：${w.zh}（開頭 ${w.word[0].toUpperCase()}）`,
+          expEn: `${w.word} (${w.pos}) — ${w.example}`,
+          expZh: `${w.word} = ${w.zh}。例句：${w.example}`
+        };
+      });
+    }
+    return [
+      { q: "What is Tom's job?", opts: ["Movie star", "Comic-strip artist", "Bodyguard"], ans: 1, hintEn: "He draws picture stories.", hintZh: "提示：他在家畫連環漫畫。", expEn: "Tom is a comic-strip artist.", expZh: "Tom 是連環漫畫家。" },
+      { q: "Where does Tom find the folded map?", opts: ["In the bookstore", "On the bridge", "In the van"], ans: 0, hintEn: "Where he drinks coffee.", hintZh: "提示：他喝咖啡的地方。", expEn: "In the bookstore.", expZh: "在書店裡。" },
+      { q: "What does the map say happens at 12:30 p.m.?", opts: ["A baseball game", "A kidnapping plan", "A tow truck ride"], ans: 1, hintEn: "Look at the title of the book!", hintZh: "提示：書名就是答案！", expEn: "The kidnapping plan.", expZh: "綁架計畫。" },
+      { q: "What is Jodie-Anne Ryan's job?", opts: ["Police officer", "Movie star", "Artist"], ans: 1, hintEn: "She is famous in movies.", hintZh: "提示：她是著名電影明星。", expEn: "Famous movie star.", expZh: "著名電影明星。" },
+      { q: "Why can't Tom call the police at the gas station?", opts: ["His cell phone battery is dead", "He has no map", "It is raining"], ans: 0, hintEn: "BATTERY 0%.", hintZh: "提示：手機沒電了。", expEn: "His cell phone battery is dead.", expZh: "他的手機沒電了。" },
+      { q: "Where does Tom find Rita's spare phone and map?", opts: ["In her coat pocket", "Under the tree", "In the river"], ans: 0, hintEn: "Part of her red coat.", hintZh: "提示：在她紅色外套上。", expEn: "In her coat pocket.", expZh: "在她的外套口袋裡。" },
+      { q: "Who is the boss of the kidnapping gang?", opts: ["Rita", "Anastasia", "Tom"], ans: 0, hintEn: "The woman in the red coat.", hintZh: "提示：穿紅色外套的女子。", expEn: "Rita is the boss.", expZh: "Rita 才是幕後首腦。" },
+      { q: "What color is Joe and Max's van?", opts: ["Blue", "Green", "White"], ans: 0, hintEn: "Chapter 4 title.", hintZh: "提示：第 4 章標題。", expEn: "A blue van.", expZh: "藍色廂型車。" },
+      { q: "Who shoots Joe in the leg?", opts: ["The bodyguard", "Anastasia", "Tom"], ans: 0, hintEn: "He protects the movie star.", hintZh: "提示：負責保護明星的人。", expEn: "The bodyguard.", expZh: "貼身保鑣。" },
+      { q: "What happens to the van on the icy road?", opts: ["It skids and crashes", "It parks safely", "It swims"], ans: 0, hintEn: "Starts with S and C.", hintZh: "提示：打滑撞樹。", expEn: "It skids and crashes into a tree.", expZh: "它在冰上打滑撞上大樹。" },
+      { q: "Where do Tom and Anastasia run after the crash?", opts: ["Into the snowy woods", "Back to the bookstore", "To a hotel"], ans: 0, hintEn: "Full of snowy pine trees.", hintZh: "提示：充滿積雪松樹的地方。", expEn: "Into the snowy woods.", expZh: "逃進積雪的樹林。" },
+      { q: "What does Tom slip into near the bridge?", opts: ["The freezing river", "A coffee cup", "A pocket"], ans: 0, hintEn: "Cold moving water.", hintZh: "提示：冰冷的河流。", expEn: "The freezing river.", expZh: "冰冷的河水。" },
+      { q: "What does Anastasia throw at Rita?", opts: ["A snowball", "A magazine", "A cell phone"], ans: 0, hintEn: "Like a baseball pitcher!", hintZh: "提示：像棒球投手一樣丟出的東西！", expEn: "A hard snowball.", expZh: "一顆硬雪球。" },
+      { q: "Anastasia throws like a baseball _______.", opts: ["pitcher", "artist", "boss"], ans: 0, hintEn: "Word #65 ★.", hintZh: "提示：單字表 #65 ★。", expEn: "pitcher = person who throws the ball.", expZh: "pitcher = 投手。" },
+      { q: "Who shouts 'Freeze!' at the end?", opts: ["A police officer", "Joe", "Max"], ans: 0, hintEn: "Word #61 ★.", hintZh: "提示：單字表 #61 ★。", expEn: "A police officer.", expZh: "警員。" }
+    ];
+  }
+
+  function startQuiz(mode) {
+    quizMode = mode;
+    quizItems = buildQuizItems(mode);
+    qIdx = 0;
+    qAnswers = new Array(quizItems.length).fill(null);
+    qShowHint = false;
+    renderQuiz();
+  }
+
+  function renderQuiz() {
+    const t = T();
+    if (!quizItems.length) { quizItems = buildQuizItems(quizMode); qAnswers = new Array(quizItems.length).fill(null); }
+    const wrap = document.getElementById("tab-quiz");
+    const done = qAnswers.every(a => a !== null);
+
+    if (done && qIdx >= quizItems.length) {
+      const score = qAnswers.reduce((s, a, i) => s + (a === quizItems[i].ans ? 1 : 0), 0);
+      const total = quizItems.length;
+      if (quizMode === "sprint") {
+        if (state.bestSprint === null || score > state.bestSprint) state.bestSprint = score;
+      } else {
+        if (state.bestFull === null || score > state.bestFull) state.bestFull = score;
+      }
+      saveState();
+      const pct = score / total;
+      const rank = pct >= 0.85 ? t.ranks.gold : pct >= 0.6 ? t.ranks.silver : t.ranks.bronze;
+      const disp = (state.studentName || "").trim() || t.certSvg.defName;
+      wrap.innerHTML = `
+        <div class="card cert-box">
+          <h2 style="margin:0;color:var(--navy);">🏆 ${t.certTitle}</h2>
+          <p style="font-size:1.25rem;font-weight:800;color:var(--pine);margin:6px 0;">${t.certScore(score, total)} • ${rank}</p>
+          <input id="certName" class="cert-input no-print" type="text" value="${state.studentName.replace(/"/g,'&quot;')}" placeholder="${t.certPh}">
+          <div class="cert-svg-wrap">
+            <svg viewBox="0 0 600 340">
+              <rect x="6" y="6" width="588" height="328" rx="18" fill="#f7f4ee" stroke="#1f2f46" stroke-width="6"/>
+              <rect x="20" y="20" width="560" height="300" rx="12" fill="none" stroke="#e6a825" stroke-width="3" stroke-dasharray="10 6"/>
+              <circle cx="300" cy="68" r="24" fill="#e6a825" stroke="#1f2f46" stroke-width="2.5"/>
+              <text x="300" y="75" text-anchor="middle" font-size="22" fill="#1f2f46" font-weight="800">★</text>
+              <text x="300" y="122" text-anchor="middle" font-size="24" fill="#1f2f46" font-weight="800">${t.certSvg.title}</text>
+              <text x="300" y="150" text-anchor="middle" font-size="13" fill="#475569" font-weight="700">${t.certSvg.sub}</text>
+              <text id="certSvgName" x="300" y="192" text-anchor="middle" font-size="30" fill="#c2413b" font-weight="800">${disp}</text>
+              <line x1="130" y1="204" x2="470" y2="204" stroke="#1f2f46" stroke-width="2"/>
+              <text x="300" y="236" text-anchor="middle" font-size="15" fill="#1f2f46" font-weight="700">${t.certSvg.body}</text>
+              <text x="300" y="266" text-anchor="middle" font-size="16" fill="#1e6b45" font-weight="800">${t.certSvg.score(score, total)}</text>
+              <text x="300" y="302" text-anchor="middle" font-size="11.5" fill="#475569" font-weight="700">${t.certSvg.foot}</text>
+            </svg>
+          </div>
+          <div class="no-print" style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-navy" onclick="window.print()" type="button">🖨️ ${t.printBtn}</button>
+            <button class="btn btn-amber" id="retakeBtn" type="button">🔄 ${t.retakeBtn}</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("certName").addEventListener("input", e => {
+        state.studentName = e.target.value; saveState();
+        document.getElementById("certSvgName").textContent = state.studentName.trim() || t.certSvg.defName;
+      });
+      document.getElementById("retakeBtn").onclick = () => startQuiz(quizMode);
+      return;
+    }
+
+    const q = quizItems[qIdx];
+    const pick = qAnswers[qIdx];
+    wrap.innerHTML = `
+      <div class="card">
+        <div class="sub-tabs">
+          <button class="btn btn-sm ${quizMode==="sprint"?"btn-amber":""}" data-qmode="sprint" type="button">${t.quizModes.sprint}</button>
+          <button class="btn btn-sm ${quizMode==="full"?"btn-amber":""}" data-qmode="full" type="button">${t.quizModes.full}</button>
+        </div>
+        <h2 class="section-title">🏆 ${t.quizTitle(t.quizModes[quizMode], qIdx + 1, quizItems.length)}</h2>
+        <div class="q-dots">
+          ${quizItems.map((it, i) => {
+            let cls = i === qIdx ? "current" : "";
+            if (qAnswers[i] !== null) cls += qAnswers[i] === it.ans ? " right" : " wrong";
+            return `<button class="q-dot ${cls}" data-qdot="${i}" type="button">${i + 1}</button>`;
+          }).join("")}
+        </div>
+        <div style="font-size:1.12rem;font-weight:800;color:var(--navy);margin-bottom:10px;">${q.q}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button class="btn btn-sm btn-amber" data-say="${q.q.replace(/"/g,'&quot;')}" type="button">🔊 ${t.readQBtn}</button>
+          <button class="btn btn-sm" id="qHintBtn" type="button">💡 ${t.hintBtn}</button>
+        </div>
+        ${qShowHint ? `<div class="clue-detail">${state.zhMode ? q.hintZh : q.hintEn}</div>` : ""}
+        <div>
+          ${q.opts.map((o, i) => {
+            let c = "";
+            if (pick !== null) { if (i === q.ans) c = "correct"; else if (i === pick) c = "incorrect"; }
+            return `<button class="quiz-opt ${c}" data-qopt="${i}" ${pick !== null ? "disabled" : ""} type="button">${o}</button>`;
+          }).join("")}
+        </div>
+        ${pick !== null ? `<div class="clue-detail"><strong>${pick === q.ans ? "✅ " + t.correct : "❌ " + t.wrong}</strong> ${state.zhMode ? q.expZh : q.expEn}</div>` : ""}
+        <div style="display:flex;justify-content:space-between;margin-top:14px;">
+          <button class="btn btn-sm" id="qPrev" ${qIdx === 0 ? "disabled" : ""} type="button">${t.prevBtn}</button>
+          <button class="btn btn-sm btn-navy" id="qNext" ${pick === null ? "disabled" : ""} type="button">${qIdx === quizItems.length - 1 ? t.finishQ : t.nextQ}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ===================== EVENT DELEGATION =====================
+  document.getElementById("zhToggleBtn").onclick = () => { state.zhMode = !state.zhMode; saveState(); renderAll(); };
+  document.getElementById("stopSpeechBtn").onclick = () => { stopSpeech(); showToast(T().stopToast); };
+  document.getElementById("resetBtn").onclick = () => {
+    stopSpeech();
+    const keepZh = state.zhMode;
+    state = { ...defaultState, zhMode: keepZh, chaptersRead: [], masteredIds: [], gamesCleared: { match: false, map: false, timeline: false } };
+    saveState();
+    startQuiz(quizMode);
+    renderAll();
+    showToast(T().resetToast);
+  };
+  document.getElementById("speedGroup").onclick = e => {
+    const b = e.target.closest(".speed-pill");
+    if (!b) return;
+    state.rate = parseFloat(b.dataset.rate) || 1.0;
+    document.querySelectorAll(".speed-pill").forEach(x => x.classList.toggle("active", x === b));
+    saveState();
+  };
+  document.getElementById("closeModalBtn").onclick = () => document.getElementById("vocabModal").classList.remove("open");
+  document.getElementById("vocabModal").onclick = e => { if (e.target.id === "vocabModal") e.target.classList.remove("open"); };
+
+  document.body.addEventListener("click", e => {
+    const say = e.target.closest("[data-say]");
+    if (say) { e.stopPropagation(); speak(say.dataset.say); return; }
+
+    const tb = e.target.closest("[data-tab],[data-jump]");
+    if (tb) {
+      stopSpeech();
+      activeTab = tb.dataset.tab || tb.dataset.jump;
+      document.querySelectorAll(".nav-tab").forEach(x => x.classList.toggle("active", x.dataset.tab === activeTab));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + activeTab));
+      return;
+    }
+
+    const sec = e.target.closest("[data-sec]");
+    if (sec) { document.getElementById("sec-" + sec.dataset.sec)?.classList.toggle("open"); return; }
+
+    // Reader
+    const ch = e.target.closest("[data-ch]");
+    if (ch) { stopSpeech(); currentCh = parseInt(ch.dataset.ch, 10); renderReader(); return; }
+    if (e.target.closest("#readAllBtn")) { speakSeqParas(CHAPTERS[currentCh].paras.map(p => p.en)); return; }
+    if (e.target.closest("#markChBtn")) {
+      const n = CHAPTERS[currentCh].num;
+      if (!state.chaptersRead.includes(n)) { state.chaptersRead.push(n); saveState(); showToast(T().markedToast(n)); }
+      renderReader(); renderOverview(); return;
+    }
+    if (e.target.closest("#prevChBtn") && currentCh > 0) { stopSpeech(); currentCh--; renderReader(); return; }
+    if (e.target.closest("#nextChBtn") && currentCh < 5) { stopSpeech(); currentCh++; renderReader(); return; }
+    const vw = e.target.closest("[data-vw]");
+    if (vw) { showWordModal(vw.dataset.vw); return; }
+    const co = e.target.closest("[data-copt]");
+    if (co) {
+      const ok = parseInt(co.dataset.copt, 10) === CHAPTERS[currentCh].check.ans;
+      const fb = document.getElementById("chFb");
+      fb.textContent = ok ? ("✅ " + T().correct) : ("💡 " + T().wrong);
+      fb.style.color = ok ? "var(--pine)" : "var(--crimson)";
+      return;
+    }
+
+    // Word Bank
+    const wbf = e.target.closest("[data-wbf]");
+    if (wbf) { wbFilter = isNaN(wbf.dataset.wbf) ? wbf.dataset.wbf : parseInt(wbf.dataset.wbf, 10); renderVocab(); return; }
+    const wbs = e.target.closest("[data-wbs]");
+    if (wbs) { wbStatus = wbs.dataset.wbs; renderVocab(); return; }
+    if (e.target.closest("#wbViewBtn")) { wbView = wbView === "cards" ? "table" : "cards"; renderVocab(); return; }
+    const mst = e.target.closest("[data-master]");
+    if (mst) {
+      e.stopPropagation();
+      const id = parseInt(mst.dataset.master, 10);
+      const i = state.masteredIds.indexOf(id);
+      if (i >= 0) state.masteredIds.splice(i, 1); else state.masteredIds.push(id);
+      saveState(); renderVocab(); renderOverview(); return;
+    }
+    const fc = e.target.closest(".flip-card");
+    if (fc) { fc.classList.toggle("flipped"); return; }
+
+    // Games
+    const gt = e.target.closest("[data-game]");
+    if (gt) { activeGame = gt.dataset.game; renderGames(); return; }
+    const md = e.target.closest("[data-mdeck]");
+    if (md) { matchDeck = md.dataset.mdeck === "quiz" ? "quiz" : parseInt(md.dataset.mdeck, 10); setupMatch(); renderMatch(); return; }
+    const mm = e.target.closest("[data-mmode]");
+    if (mm) { matchMode = mm.dataset.mmode; renderMatch(); return; }
+    if (e.target.closest("#newMatchBtn")) { setupMatch(); renderMatch(); return; }
+    const ml = e.target.closest("[data-ml]");
+    if (ml) {
+      const id = parseInt(ml.dataset.ml, 10);
+      const w = WORDS.find(x => x.id === id); if (w) speak(w.word);
+      matchSelL = id; checkMatch(); return;
+    }
+    const mr = e.target.closest("[data-mr]");
+    if (mr) { matchSelR = parseInt(mr.dataset.mr, 10); checkMatch(); return; }
+
+    const pin = e.target.closest("[data-pin]");
+    if (pin) {
+      const p = CLUE_PINS[pin.dataset.pin];
+      document.getElementById("clueDetail").textContent = state.zhMode ? p.zh : p.en;
+      speak(p.en); return;
+    }
+    if (e.target.closest("#showRouteBtn")) { animateCar(); return; }
+    if (e.target.closest("#resetMapBtn")) { renderMap(); return; }
+    const sc = e.target.closest("[data-school]");
+    if (sc) {
+      const fb = document.getElementById("mapFb");
+      if (sc.dataset.school === "C") {
+        fb.textContent = "🎉 " + T().mapRight; fb.style.color = "var(--pine)";
+        state.gamesCleared.map = true; saveState(); animateCar();
+      } else { fb.textContent = T().mapWrong; fb.style.color = "var(--crimson)"; }
+      return;
+    }
+
+    if (e.target.closest("#tlShufBtn")) { tlOrder = [...tlEvents].sort(() => Math.random() - 0.5); tlChecked = false; renderTimeline(); return; }
+    if (e.target.closest("#tlChkBtn")) {
+      tlChecked = true;
+      const ok = tlOrder.filter((ev, i) => ev.id === i + 1).length;
+      renderTimeline();
+      const fb = document.getElementById("tlFb");
+      if (ok === 6) { fb.textContent = "🎉 " + T().tlWin; fb.style.color = "var(--pine)"; state.gamesCleared.timeline = true; saveState(); }
+      else { fb.textContent = T().tlPart(ok); fb.style.color = "var(--crimson)"; }
+      return;
+    }
+    const up = e.target.closest("[data-up]");
+    if (up) { const i = parseInt(up.dataset.up, 10); if (i > 0) { [tlOrder[i-1], tlOrder[i]] = [tlOrder[i], tlOrder[i-1]]; tlChecked = false; renderTimeline(); } return; }
+    const dn = e.target.closest("[data-dn]");
+    if (dn) { const i = parseInt(dn.dataset.dn, 10); if (i < 5) { [tlOrder[i+1], tlOrder[i]] = [tlOrder[i], tlOrder[i+1]]; tlChecked = false; renderTimeline(); } return; }
+
+    // Quiz
+    const qm = e.target.closest("[data-qmode]");
+    if (qm) { startQuiz(qm.dataset.qmode); return; }
+    const qd = e.target.closest("[data-qdot]");
+    if (qd) { qIdx = parseInt(qd.dataset.qdot, 10); qShowHint = false; renderQuiz(); return; }
+    if (e.target.closest("#qHintBtn")) { qShowHint = !qShowHint; renderQuiz(); return; }
+    const qo = e.target.closest("[data-qopt]");
+    if (qo) { qAnswers[qIdx] = parseInt(qo.dataset.qopt, 10); renderQuiz(); return; }
+    if (e.target.closest("#qPrev") && qIdx > 0) { qIdx--; qShowHint = false; renderQuiz(); return; }
+    if (e.target.closest("#qNext")) { qIdx++; qShowHint = false; renderQuiz(); return; }
+  });
+
+  function checkMatch() {
+    if (!matchSelL || !matchSelR) { renderMatch(); return; }
+    matchTries++;
+    if (matchSelL === matchSelR) {
+      matchDone.push(matchSelL); matchStreak++;
+      matchSelL = null; matchSelR = null; renderMatch();
+      if (matchDone.length === 6) {
+        state.gamesCleared.match = true; saveState();
+        const m = document.getElementById("matchMsg");
+        if (m) { m.textContent = "⭐ " + T().matchWin; m.style.color = "var(--pine)"; }
+      }
+    } else {
+      matchStreak = 0; matchSelL = null; matchSelR = null; renderMatch();
+      const m = document.getElementById("matchMsg");
+      if (m) { m.textContent = T().matchMiss; m.style.color = "var(--crimson)"; }
+    }
+  }
+
+  // Boot
+  renderAll();
+})();
+</script>
+</body>
+</html>
